@@ -141,6 +141,14 @@ cp web/index.html web/exam.html web/theme.css web/favicon* <站点根目录>/
 - **科目明细**：七天网络的科目明细接口受会员权限限制，非会员账号只能拿到总分，前端会显示相应提示。这是平台侧限制，接口层无法绕过。
 - 七天网络为单设备登录，网页端查询时若手机 APP 在线，可能出现互踢。
 
+## 版权与致谢
+
+- **原作者**：[Xuuyuan](https://github.com/Xuuyuan)
+  - [ScoreBot-Go](https://github.com/Xuuyuan/ScoreBot-Go)：成绩查询机器人后端的原始实现（**MIT License**，`Copyright (c) 2026 Xuuyuan`）。本项目的登录、认领、查询流程与命令层代码衍生自该项目，原始版权声明保留在 [LICENSE](LICENSE) 中。
+  - [MagicMirror](https://github.com/Xuuyuan/MagicMirror)：多阅卷平台的第三方客户端（**Apache License 2.0**）。本项目七天学堂的报告字段、答题卡卡面、作文统计、选项与得分区间分布等方案参考了该项目。
+- **七天灵堂 Web 版**：新增的 Web 后端、访客模式、前端页面与文档，`Copyright (c) 2026 sibaihua`，以 MIT License 开源。
+- 原始项目版权归原作者 **Xuuyuan** 所有；更完整的归属说明见 [NOTICE](NOTICE)。
+
 ---
 
 # 原命令行版说明

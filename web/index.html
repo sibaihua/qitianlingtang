@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261231a">
+<link rel="stylesheet" href="theme.css?v=20261231b">
 <style>
 /* ---------- 布局 ---------- */
 .app{display:none;min-height:100vh}
@@ -125,6 +125,7 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
 .foot .ack a{color:var(--primary-dark);text-decoration:none}
 .foot .ack a:hover{text-decoration:underline}
 .foot .ack .ack-sep{margin:0 4px;color:var(--ink4)}
+.foot .ack-copy{margin-top:3px;color:var(--ink4);font-size:12px}
 .ack-list{display:flex;flex-direction:column;gap:12px}
 .ack-item{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .ack-item b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
@@ -208,6 +209,7 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
       <button class="gate-btn" id="guestBtn" type="button">进入访客模式</button>
       <div class="gate-note">无需注册本平台账号<br>账号密码仅保存在本机浏览器，不会保存到服务器</div>
     </div>
+    <div class="gate-copy">原项目 ScoreBot-Go · MagicMirror 版权归原作者 Xuuyuan 所有</div>
   </div>
 </div>
 <div class="app" id="app">
@@ -368,15 +370,15 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
         <div class="panel-body">
           <div class="ack-list">
             <div class="ack-item">
-              <div><b>七天灵堂 · 本站源码</b><span>本页面前端与 Web 后端的开源仓库</span></div>
+              <div><b>七天灵堂 · 本站源码</b><span>本页面前端与 Web 后端的开源仓库 · © 2026 sibaihua · MIT License</span></div>
               <a href="https://github.com/sibaihua/qitianlingtang" target="_blank" rel="noopener noreferrer">github.com/sibaihua/qitianlingtang ↗</a>
             </div>
             <div class="ack-item">
-              <div><b>ScoreBot-Go</b><span>成绩查询机器人 / 命令行版的原始实现与登录、查询流程参考</span></div>
+              <div><b>ScoreBot-Go</b><span>成绩查询机器人 / 命令行版的原始实现与登录、查询流程参考 · 原作者 Xuuyuan · MIT License</span></div>
               <a href="https://github.com/Xuuyuan/ScoreBot-Go" target="_blank" rel="noopener noreferrer">github.com/Xuuyuan/ScoreBot-Go ↗</a>
             </div>
             <div class="ack-item">
-              <div><b>MagicMirror</b><span>七天学堂小程序接口、报告字段与答题卡处理方案的整理与参考</span></div>
+              <div><b>MagicMirror</b><span>多阅卷平台的第三方客户端，七天学堂报告字段与答题卡处理方案参考 · 原作者 Xuuyuan · Apache-2.0</span></div>
               <a href="https://github.com/Xuuyuan/MagicMirror" target="_blank" rel="noopener noreferrer">github.com/Xuuyuan/MagicMirror ↗</a>
             </div>
           </div>
@@ -389,11 +391,11 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
       <div class="ack">开源：
         <a href="https://github.com/sibaihua/qitianlingtang" target="_blank" rel="noopener noreferrer">sibaihua/qitianlingtang</a>
         <span class="ack-sep">·</span>
-        致谢：
-        <a href="https://github.com/Xuuyuan/ScoreBot-Go" target="_blank" rel="noopener noreferrer">Xuuyuan/ScoreBot-Go</a>
-        <span class="ack-sep">·</span>
-        <a href="https://github.com/Xuuyuan/MagicMirror" target="_blank" rel="noopener noreferrer">Xuuyuan/MagicMirror</a>
+        原作者：
+        <a href="https://github.com/Xuuyuan" target="_blank" rel="noopener noreferrer">Xuuyuan</a>
+        （<a href="https://github.com/Xuuyuan/ScoreBot-Go" target="_blank" rel="noopener noreferrer">ScoreBot-Go</a> · <a href="https://github.com/Xuuyuan/MagicMirror" target="_blank" rel="noopener noreferrer">MagicMirror</a>）
       </div>
+      <div class="ack ack-copy">原项目版权归原作者 Xuuyuan 所有（ScoreBot-Go · MIT / MagicMirror · Apache-2.0） · © 2026 七天灵堂</div>
     </div>
   </main>
 </div>

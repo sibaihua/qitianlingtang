@@ -1,0 +1,20 @@
+七天灵堂（qitianlingtang）
+Copyright (c) 2026 sibaihua
+https://github.com/sibaihua/qitianlingtang
+
+本项目（七天灵堂 Web 版）基于并参考了以下开源项目，原始版权归原作者所有。
+
+1. ScoreBot-Go
+   原作者：Xuuyuan
+   Copyright (c) 2026 Xuuyuan
+   仓库：https://github.com/Xuuyuan/ScoreBot-Go
+   许可：MIT License
+   说明：成绩查询机器人后端的原始实现。本项目的登录、考试认领、成绩查询流程
+         以及命令层代码衍生自该项目，原始版权声明保留在 LICENSE 中。
+
+2. MagicMirror（魔镜）
+   原作者：Xuuyuan
+   仓库：https://github.com/Xuuyuan/MagicMirror
+   许可：Apache License 2.0（https://www.apache.org/licenses/LICENSE-2.0）
+   说明：多阅卷平台的第三方客户端。本项目七天学堂的报告字段、答题卡卡面、
+         作文统计、选项与得分区间分布等展示方案参考了该项目。
