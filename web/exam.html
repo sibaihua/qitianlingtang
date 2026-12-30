@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>考试详情 · 七天灵堂</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="theme.css?v=20261231a">
+<style>
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;height:54px;padding:0 24px;
+  background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.top-brand{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14.5px;letter-spacing:.6px;color:var(--ink);flex:none}
+.top-brand .brand-logo{width:23px;height:23px;flex:none;display:block}
+.top-nav{display:flex;align-items:center;gap:2px;min-width:0}
+.top-nav a{font-size:13.5px;color:var(--ink2);padding:6px 10px;border-radius:8px;transition:background .12s,color .12s;white-space:nowrap}
+.top-nav a:hover{background:var(--primary-soft);color:var(--primary-dark)}
+.top-nav .crumb-sep{color:var(--ink4);font-size:12px}
+.top-nav .crumb-cur{font-size:13.5px;color:var(--ink);font-weight:600;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink3);flex:none}
+.top-right .logout{background:none;border:none;padding:0;color:var(--ink3);font-size:13px}
+.top-right .logout:hover{color:var(--primary-dark)}
+
+.page{max-width:1020px;margin:0 auto;padding:22px 24px 76px}
+
+/* ---------- 考试 Hero（统一靛蓝，按考试类型不再换色） ---------- */
+.hero{
+  display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;
+  padding:28px 30px;border-radius:18px;color:#fff;
+  background:linear-gradient(120deg,#3d52c9 0%,#4f6ae8 100%);
+  box-shadow:0 18px 36px -28px rgba(27,35,64,.65);
+}
+.hero-main{flex:1;min-width:240px}
+.hero-art{width:108px;height:92px;flex:none;margin:-6px 2px -6px 0}
+.hero-tags{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.hero-pill{font-size:12px;font-weight:500;padding:2px 10px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;letter-spacing:.2px}
+.hero-time{font-size:12.5px;color:rgba(255,255,255,.78);letter-spacing:.3px}
+.hero h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.4px;line-height:1.35}
+.hero-meta{margin-top:10px;font-size:13px;color:rgba(255,255,255,.82);display:flex;flex-wrap:wrap;gap:4px 16px}
+.hero-score{text-align:right;padding-left:26px;border-left:1px solid rgba(255,255,255,.22);min-width:160px}
+.hero-score-k{font-size:12.5px;letter-spacing:2.5px;color:rgba(255,255,255,.78)}
+.hero-score-v{font-size:44px;font-weight:800;line-height:1.14;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.hero-score-v small{font-size:15px;font-weight:500;color:rgba(255,255,255,.72);margin-left:4px;letter-spacing:0}
+.hero-score-x{margin-top:6px;font-size:12.5px;color:rgba(255,255,255,.82);display:flex;gap:7px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.hero-grade{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.96);color:var(--gc,#3348b8);font-weight:700;font-size:12.5px;padding:1px 10px 1px 8px;border-radius:9px;box-shadow:0 4px 12px -8px rgba(15,23,55,.6)}
+.hero-grade i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.hero-grade-x{color:rgba(255,255,255,.78);font-size:12.5px}
+.union-note{
+  margin-top:12px;display:flex;align-items:flex-start;gap:10px;padding:10px 14px;
+  border:1px solid var(--primary-line);background:var(--primary-soft);color:#34478f;
+  border-radius:10px;font-size:13px;line-height:1.6;
+}
+.union-note b{font-weight:700;flex:none}
+
+/* ---------- 分区标题 ---------- */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 2px 12px}
+.sec-title{font-size:16px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.sec-title::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--primary)}
+.sec-note{font-size:12.5px;color:var(--ink3)}
+
+/* ---------- 科目卡片（主色靛蓝，等第语义色用于徽标/得分条/左侧条） ---------- */
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.subj-card{
+  --sc:var(--gc,var(--primary));
+  position:relative;text-align:left;border:1px solid var(--line);background:var(--surface);
+  border-radius:14px;padding:16px 17px 14px 17px;cursor:pointer;overflow:hidden;font-family:inherit;
+  transition:border-color .12s,box-shadow .12s,transform .1s;
+}
+.subj-card:hover{border-color:var(--primary-line);box-shadow:0 10px 22px -18px rgba(59,91,219,.55);transform:translateY(-1px)}
+.subj-card.act{border-color:var(--primary);background:#f7f9ff;box-shadow:0 8px 20px -16px rgba(59,91,219,.55)}
+.subj-card.absent{cursor:default;background:var(--surface-2);border-style:dashed}
+.subj-card.absent:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.sc-top{display:flex;align-items:center;gap:8px}
+.sc-name{font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:.2px}
+.sc-grade{font-size:11.5px;font-weight:700;color:var(--gc,var(--primary-dark));background:var(--gcs,var(--primary-soft));
+  border:1px solid var(--gcl,var(--primary-line));border-radius:7px;padding:1px 8px;letter-spacing:.3px;margin-left:auto}
+.sc-score{font-size:28px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;margin-top:6px;color:var(--ink);line-height:1.25}
+.sc-score small{font-size:13px;font-weight:500;color:var(--ink3);letter-spacing:0;margin-left:3px}
+.sc-score.old{font-size:20px;font-weight:700;color:var(--ink3);margin-top:8px}
+.sc-bar{height:4px;border-radius:4px;background:#e9eef8;margin-top:9px;overflow:hidden}
+.sc-bar i{display:block;height:100%;border-radius:4px;background:var(--sc);opacity:.85}
+.sc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--ink3)}
+.sc-foot .go-txt{color:var(--primary-dark);font-weight:600}
+
+/* ---------- 科目等第雷达 ---------- */
+.radar-card{display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;padding:12px 20px 10px 14px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+.radar-box{flex:0 0 340px;max-width:100%}
+.radar-box svg{display:block;width:100%;height:auto}
+.radar-side{flex:1;min-width:210px;padding:6px 0}
+.radar-title{font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:.3px}
+.radar-sub{font-size:12.5px;color:var(--ink3);line-height:1.75;margin-top:4px;max-width:360px}
+.radar-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11.5px;color:var(--ink3)}
+.radar-legend span{display:inline-flex;align-items:center;gap:4px}
+.radar-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.radar-hl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.radar-hl .hl{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:12.5px;color:var(--ink2)}
+.radar-hl .hl em{font-style:normal;color:var(--ink3);font-size:11.5px}
+.radar-hl .hl b{font-weight:600;color:var(--ink)}
+
+/* ---------- 单科详情抽屉 ---------- */
+.drawer{
+  margin-top:18px;background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
+}
+.drawer-head{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:16px 22px;
+  border-bottom:1px solid var(--line-soft);background:var(--surface-2);
+}
+.drawer-head .sp-name{margin-right:2px}
+.drawer-body{padding:6px 22px 22px}
+.drawer-wait{padding:26px 22px 28px}
+.drawer-body .sect{margin-top:20px}
+.drawer-body .img-grid{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px}
+.drawer-body .img-grid.landscape{grid-template-columns:repeat(auto-fill,minmax(282px,1fr));gap:12px}
+.drawer-body .essay-stats{grid-template-columns:repeat(3,1fr);gap:10px}
+.drawer-body .es-item{padding:10px 12px}
+.drawer-empty{padding:14px 0 10px;color:var(--ink3);font-size:14px;text-align:center}
+.drawer-empty svg{display:block;width:138px;max-width:52%;height:auto;margin:0 auto 6px}
+
+/* ---------- 选项 / 得分区间分布 ---------- */
+.dist-box{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:4px 14px}
+.dist-q{display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.dist-q:last-child{border-bottom:none}
+.dist-th{flex:none;width:64px;font-size:12.5px;color:var(--ink2);font-weight:600;padding-top:2px}
+.opt-wrap{display:flex;flex-wrap:wrap;gap:6px 8px;flex:1}
+.opt-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.opt-chip b{font-weight:700;color:var(--ink)}
+.opt-chip em{font-style:normal;color:var(--ink3)}
+.range-wrap{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.range-row{display:grid;grid-template-columns:88px 1fr 54px;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}
+.range-bar{height:6px;border-radius:4px;background:#edf1f8;overflow:hidden}
+.range-bar i{display:block;height:100%;border-radius:4px;background:var(--primary);opacity:.78}
+.range-pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3)}
+.dist-more{margin:10px 0 8px;display:inline-block}
+
+/* ---------- 上下场 ---------- */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.pager a{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:.12s}
+.pager a:hover{border-color:var(--primary-line);background:var(--primary-soft)}
+.pager a.next{text-align:right;align-items:flex-end}
+.pager .pg-k{font-size:12px;color:var(--ink3)}
+.pager .pg-v{font-size:14px;font-weight:600;color:var(--ink)}
+.pager .pg-d{font-size:12px;color:var(--ink3)}
+.pager a.ph{visibility:hidden}
+
+.fatal{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 20px 34px;text-align:center}
+.fatal svg{display:block;width:150px;max-width:56%;height:auto;margin:0 auto 6px}
+.fatal b{display:block;font-size:17px;margin-bottom:6px}
+.fatal p{margin:0 0 16px;color:var(--ink3);font-size:14px}
+.exam-foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink4);font-size:12.5px;text-align:center}
+.exam-foot a{color:var(--primary-dark);text-decoration:none}
+.exam-foot a:hover{text-decoration:underline}
+.exam-foot span{margin:0 4px;color:var(--ink4)}
+
+@media(max-width:700px){
+  .topbar{padding:0 12px;gap:6px}
+  .top-brand{font-size:14px;letter-spacing:.4px;gap:6px}
+  .top-brand .brand-logo{width:20px;height:20px}
+  .top-nav{flex:1;min-width:0}
+  .top-nav a{padding:6px 6px;font-size:13px}
+  .top-nav .crumb-cur{font-size:13px;padding:6px 4px;max-width:130px}
+  .top-right{gap:6px}
+  .top-right #whoName{display:none}
+  .page{padding:14px 14px 60px}
+  .hero{padding:22px 20px;gap:16px}
+  .hero-art{display:none}
+  .hero-tags{margin-bottom:9px}
+  .hero h1{font-size:21px}
+  .hero-meta{margin-top:9px;gap:6px 14px;line-height:1.65}
+  .hero-meta .hm-pub{display:none}
+  .hero-score{padding-left:0;border-left:none;text-align:left;border-top:1px solid rgba(255,255,255,.22);padding-top:14px;width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+  .hero-score-x{justify-content:flex-start;width:100%}
+  .hero-score-v{font-size:38px}
+  .subj-grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
+  .radar-card{padding:10px 12px 8px;gap:6px}
+  .radar-box{flex:1 1 100%}
+  .radar-side{padding:2px 4px 6px}
+  .drawer-body{padding:4px 15px 18px}
+  .drawer-body .img-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .drawer-body .img-grid.landscape{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  .drawer-head{padding:14px 16px}
+  .drawer-body .essay-stats{grid-template-columns:repeat(2,1fr)}
+  .dist-q{flex-direction:column;gap:4px}
+  .dist-th{width:auto;padding-top:0}
+  .range-row{grid-template-columns:78px 1fr 46px;gap:8px}
+  .pager{grid-template-columns:1fr}
+  .pager a.ph{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" style="display:none">
+  <div class="gate-inner">
+    <svg class="gate-art" viewBox="0 0 168 120" fill="none" aria-hidden="true">
+        <ellipse cx="84" cy="104" rx="62" ry="9" fill="#e8eefc"/>
+        <circle cx="140" cy="26" r="14" fill="#e3f7f0"/>
+        <circle cx="28" cy="34" r="9" fill="#fff5e0"/>
+        <rect x="36" y="82" width="88" height="14" rx="5" fill="#3b5bdb"/>
+        <rect x="44" y="70" width="76" height="13" rx="5" fill="#6b8afd"/>
+        <rect x="40" y="59" width="72" height="12" rx="5" fill="#0ca678"/>
+        <rect x="54" y="84" width="11" height="6" rx="2" fill="#fff" opacity=".72"/>
+        <path d="M50 68c12-5 26-8 40-9 11 .5 20 2 29 5v-5c-9-3-19-5-29-5-14 1-26 4-40 9z" fill="#fff" opacity=".5"/>
+        <path d="M84 28l36 13-36 13-36-13z" fill="#243b8f"/>
+        <path d="M66 47v12c0 7 10 11 18 11s18-4 18-11V47l-18 6.5z" fill="#3b5bdb"/>
+        <circle cx="120" cy="41" r="3" fill="#f0b429"/>
+        <path d="M120 44v13" stroke="#f0b429" stroke-width="2.4" stroke-linecap="round"/>
+        <g transform="rotate(35 136 76)">
+          <rect x="126" y="62" width="10" height="34" rx="3" fill="#f0b429"/>
+          <path d="M126 96l5 11 5-11z" fill="#e8590c"/>
+          <rect x="126" y="62" width="10" height="6" rx="2" fill="#ffd43b"/>
+        </g>
+        <path d="M22 60l2.5 6 6 2.5-6 2.5L22 77l-2.5-6-6-2.5 6-2.5z" fill="#b7c8ff"/>
+        <path d="M146 86l1.8 4.2 4.2 1.8-4.2 1.8L146 98l-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#b7e8d8"/>
+      </svg>
+    <h1><svg class="gate-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateE)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>七天灵堂</h1>
+    <p class="gate-tag">成绩查询 · 清晰记录每一步</p>
+    <button class="gate-btn" id="gateBtn">使用 SIBH ID 登录</button>
+    <div class="gate-note">使用 SIBH ID 账号登录<br>首次登录将自动创建账户</div>
+    <div class="gate-sep"><span>或</span></div>
+    <button class="gate-btn ghost" id="gateGuestToggle" type="button">访客模式 · 使用七天学堂账号</button>
+    <div class="gate-guest" id="guestBox" style="display:none">
+      <div class="gate-msg" id="guestMsg"></div>
+      <div class="field">
+        <label for="gAccount">七天学堂账号（手机号或邮箱）</label>
+        <input type="text" id="gAccount" autocomplete="username" placeholder="请输入七天学堂账号">
+      </div>
+      <div class="field">
+        <label for="gPassword">密码</label>
+        <input type="password" id="gPassword" autocomplete="current-password" placeholder="请输入七天学堂密码">
+      </div>
+      <button class="gate-btn" id="guestBtn" type="button">进入访客模式</button>
+      <div class="gate-note">无需注册本平台账号<br>账号密码仅保存在本机浏览器，不会保存到服务器</div>
+    </div>
+  </div>
+</div>
+<header class="topbar" id="topbar" style="display:none">
+  <a class="top-brand" href="/"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgTop)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tb-text">七天灵堂</span></a>
+  <nav class="top-nav">
+    <a href="/#exams">考试记录</a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-cur" id="crumbExam">考试详情</span>
+  </nav>
+  <div class="top-right">
+    <span id="whoName"></span>
+    <button class="logout" id="btnLogout">退出</button>
+  </div>
+</header>
+
+<main class="page" id="page">
+  <div id="content">
+    <div class="panel" style="padding:22px 20px">
+      <div class="skeleton" style="width:38%;height:18px"></div>
+      <div class="skeleton" style="width:62%"></div>
+      <div class="skeleton" style="width:48%"></div>
+    </div>
+  </div>
+  <div class="exam-foot">七天灵堂 · 开源
+    <a href="https://github.com/sibaihua/qitianlingtang" target="_blank" rel="noopener noreferrer">sibaihua/qitianlingtang</a>
+    <span>·</span> 致谢
+    <a href="https://github.com/Xuuyuan/ScoreBot-Go" target="_blank" rel="noopener noreferrer">Xuuyuan/ScoreBot-Go</a>
+    <span>·</span>
+    <a href="https://github.com/Xuuyuan/MagicMirror" target="_blank" rel="noopener noreferrer">Xuuyuan/MagicMirror</a>
+  </div>
+</main>
+
+<script>
+var API = '/sbapi/';
+var Q = new URLSearchParams(location.search);
+var GUID = Q.get('guid') || '';
+var KM = Q.get('km') || '';
+var me = null, examsList = [], pageMeta = {}, detailData = null, curKm = '';
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fmt(n){ return (Math.round(n*10)/10).toString(); }
+function num(v){ var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+var GRADE_CN = {G1:'高一',G2:'高二',G3:'高三'};
+function gradeCN(g){ return GRADE_CN[String(g||'').toUpperCase()] || g || ''; }
+
+/* ---------- 等第配色 / 矢量插画 ---------- */
+function gradeLetter(g){
+  var c = String(g == null ? '' : g).trim().toUpperCase().charAt(0);
+  return 'ABCDE'.indexOf(c) >= 0 ? c : '';
+}
+function gradeTone(g){ var c = gradeLetter(g); return c ? ' g-' + c.toLowerCase() : ''; }
+var EMPTY_ART = '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true">' +
+  '<ellipse cx="90" cy="104" rx="60" ry="9" fill="#e9eef8"/>' +
+  '<path d="M42 58h96v38a6 6 0 01-6 6H48a6 6 0 01-6-6z" fill="#eef3fc" stroke="#cfd8ea" stroke-width="2"/>' +
+  '<rect x="60" y="26" width="60" height="42" rx="6" fill="#fff" stroke="#cfd8ea" stroke-width="2" transform="rotate(-4 90 47)"/>' +
+  '<rect x="71" y="33" width="40" height="5" rx="2.5" fill="#c5d3fb" transform="rotate(-4 90 47)"/>' +
+  '<rect x="71" y="44" width="28" height="4" rx="2" fill="#e2e8f3" transform="rotate(-4 90 47)"/>' +
+  '<path d="M36 68l12-14h84l12 14v26a6 6 0 01-6 6H42a6 6 0 01-6-6z" fill="#f7f9ff" stroke="#cfd8ea" stroke-width="2"/>' +
+  '<path d="M36 68h108" stroke="#cfd8ea" stroke-width="2"/>' +
+  '<rect x="78" y="80" width="24" height="7" rx="3.5" fill="#c5d3fb"/>' +
+  '<circle cx="142" cy="34" r="7" fill="#fff5e0"/><circle cx="146" cy="34" r="2" fill="#f0b429"/>' +
+  '<path d="M28 30l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#b7e8d8"/></svg>';
+
+var GRADE_COLORS = {A:'#0ca678', B:'#3b5bdb', C:'#d9820b', D:'#e8590c', E:'#e03131'};
+// 把等第换算成 0.2–5 的刻度：A1=5、A5=4.2、B1=4.0 … E=1.0（A 在外、E 在内）。
+function gradeLevel(g){
+  var s = String(g == null ? '' : g).trim().toUpperCase();
+  var m = /^([A-E])(?:[-\s]?([1-5]))?/.exec(s);
+  if(!m) return null;
+  var li = m[1].charCodeAt(0) - 65;
+  var sub = m[2] ? parseInt(m[2], 10) : 3;
+  if(li === 4){
+    return m[2] ? Math.max(0.2, 1 - (sub - 1) * 0.2) : 1.0;
+  }
+  return (5 - li) - (sub - 1) * 0.2;
+}
+
+function radarSectionHTML(subjects){
+  var items = [];
+  var skipped = 0;
+  (subjects || []).forEach(function(s){
+    if(s.absent){ skipped++; return; }
+    var lv = gradeLevel(s.grade);
+    if(lv === null){ skipped++; return; }
+    items.push({name:s.name, grade:s.grade, lv:lv, letter:gradeLetter(s.grade)});
+  });
+  if(items.length < 3) return '';
+
+  var W = 400, H = 300, cx = 200, cy = 154, R = 92;
+  var n = items.length;
+  var angleOf = function(i){ return -Math.PI / 2 + i * 2 * Math.PI / n; };
+  var ptOf = function(i, r){ var a = angleOf(i); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+
+  // 同心色带：外圈 A（绿）→ 内圈 E（红），由外向内叠加圆面
+  var bands = [['#e3f7f0', 1], ['#eaf0ff', 0.8], ['#fff5e0', 0.6], ['#fff0e3', 0.4], ['#ffecec', 0.2]];
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="科目等第雷达图">';
+  bands.forEach(function(b){
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * b[1]).toFixed(1) + '" fill="' + b[0] + '"/>';
+  });
+  // 刻度环与轴线
+  for(var k = 1; k <= 5; k++){
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * k / 5).toFixed(1) + '" fill="none" stroke="' +
+      (k === 5 ? '#c3cfe6' : '#d5deee') + '" stroke-width="' + (k === 5 ? 1.3 : 1) + '"/>';
+  }
+  items.forEach(function(it, i){
+    var p = ptOf(i, R);
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) +
+      '" stroke="#c9d4e8" stroke-width="1"/>';
+  });
+  // 五级刻度字母（沿正上方轴）
+  ['E', 'D', 'C', 'B', 'A'].forEach(function(L, idx){
+    var rr = R * (idx + 1) / 5;
+    if(idx === 4) return;
+    s += '<text x="' + (cx + 5) + '" y="' + (cy - rr + 3.5).toFixed(1) + '" font-size="9.5" fill="' + GRADE_COLORS[L] +
+      '" opacity=".85" font-family="inherit">' + L + '</text>';
+  });
+
+  // 数据多边形
+  var pts = items.map(function(it, i){ return ptOf(i, R * it.lv / 5); });
+  var poly = pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  s += '<polygon points="' + poly + '" fill="rgba(59,91,219,.16)" stroke="#3b5bdb" stroke-width="2" stroke-linejoin="round"/>';
+
+  // 顶点与标签
+  items.forEach(function(it, i){
+    var p = pts[i];
+    var col = GRADE_COLORS[it.letter] || '#3b5bdb';
+    s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="' + col + '" stroke="#fff" stroke-width="1.8"/>';
+    var a = angleOf(i);
+    var cos = Math.cos(a), sin = Math.sin(a);
+    var lp = ptOf(i, R + 17);
+    var anchor = Math.abs(cos) < 0.22 ? 'middle' : (cos > 0 ? 'start' : 'end');
+    var lx = lp[0].toFixed(1);
+    var ly = lp[1] + (sin > 0.55 ? 9 : (sin < -0.55 ? -5 : 4));
+    s += '<text x="' + lx + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" font-size="12" font-weight="600" fill="#4b5878" font-family="inherit">' + esc(it.name) + '</text>';
+    s += '<text x="' + lx + '" y="' + (ly + 13).toFixed(1) + '" text-anchor="' + anchor + '" font-size="11" font-weight="700" fill="' + col + '" font-family="inherit">' + esc(it.grade) + '</text>';
+  });
+  s += '</svg>';
+
+  var best = items[0], worst = items[0];
+  items.forEach(function(it){
+    if(it.lv > best.lv) best = it;
+    if(it.lv < worst.lv) worst = it;
+  });
+  var legend = '';
+  ['A', 'B', 'C', 'D', 'E'].forEach(function(L){
+    legend += '<span><i style="background:' + GRADE_COLORS[L] + '"></i>' + L + '</span>';
+  });
+  var side = '<div class="radar-side">' +
+    '<div class="radar-title">科目等第雷达</div>' +
+    '<div class="radar-sub">按等第换算：A 在最外圈、E 在最内圈，越靠外说明该科等第越好；缺考与无等第科目不参与绘制。</div>' +
+    '<div class="radar-legend">' + legend + '<span style="margin-left:2px">A 最高</span></div>' +
+    '<div class="radar-hl">' +
+      '<span class="hl"><em>最高</em><b>' + esc(best.name) + '</b><span class="grade-badge' + gradeTone(best.grade) + '">' + esc(best.grade) + '</span></span>' +
+      '<span class="hl"><em>最低</em><b>' + esc(worst.name) + '</b><span class="grade-badge' + gradeTone(worst.grade) + '">' + esc(worst.grade) + '</span></span>' +
+      (skipped ? '<span class="hl"><em>未参与</em><b>' + skipped + ' 科</b></span>' : '') +
+    '</div>' +
+  '</div>';
+
+  return '<div class="radar-card"><div class="radar-box">' + s + '</div>' + side + '</div>';
+}
+
+/* ---------- 访客模式：凭据只保存在本机浏览器（localStorage），随请求头发送给后端 ---------- */
+var GUEST_KEY = 'sb_guest';
+function getGuestCred(){
+  try{
+    var g = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
+    if(g && g.account && g.password) return g;
+  }catch(e){}
+  return null;
+}
+function setGuestCred(account, password){
+  try{ localStorage.setItem(GUEST_KEY, JSON.stringify({account: account, password: password})); }catch(e){}
+}
+function clearGuestCred(){ try{ localStorage.removeItem(GUEST_KEY); }catch(e){} }
+function guestCredHeader(){
+  var g = getGuestCred();
+  if(!g) return '';
+  try{ return btoa(unescape(encodeURIComponent(JSON.stringify({a: g.account, p: g.password})))); }catch(e){ return ''; }
+}
+function guestBoxOpen(show, msg){
+  var box = $('guestBox'); if(!box) return;
+  box.style.display = show ? '' : 'none';
+  var m = $('guestMsg'); if(m) m.textContent = msg || '';
+  if(show){
+    var g = getGuestCred();
+    if(g && !$('gAccount').value) $('gAccount').value = g.account;
+    setTimeout(function(){
+      var target = ($('gAccount').value && !msg) ? $('gPassword') : $('gAccount');
+      if(target) target.focus();
+    }, 30);
+  }
+}
+function guestLoginSubmit(){
+  var acc = $('gAccount').value.trim(), pw = $('gPassword').value.trim();
+  var m = $('guestMsg'); m.textContent = '';
+  if(!acc || !pw){ m.textContent = '请填写七天学堂账号和密码'; return; }
+  var b = $('guestBtn'); b.disabled = true; b.textContent = '正在验证七天学堂账号…';
+  setGuestCred(acc, pw);
+  return api('guest/login', {method:'POST', body:{account:acc, password:pw}}).then(function(res){
+    b.disabled = false; b.textContent = '进入访客模式';
+    if(!res || !res.ok){
+      clearGuestCred();
+      m.textContent = (res && res.msg) || '登录失败，请检查账号密码';
+      return;
+    }
+    $('gPassword').value = '';
+    enterApp(res);
+    loadAll();
+  }, function(){
+    b.disabled = false; b.textContent = '进入访客模式';
+    m.textContent = '网络异常，请稍后重试';
+  });
+}
+
+function api(path, opts){
+  opts = opts || {};
+  opts.credentials = 'same-origin';
+  opts.headers = opts.headers || {};
+  var gh = guestCredHeader();
+  if(gh) opts.headers['X-Guest-Cred'] = gh;
+  if(opts.body && typeof opts.body === 'object'){
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.body);
+  }
+  return fetch(API + path, opts).then(function(r){
+    if(r.status === 401){ showGate('登录状态已失效，请重新登录'); return null; }
+    return r.json().catch(function(){ return {ok:false,msg:'响应解析失败'}; });
+  });
+}
+
+function showGate(text){
+  $('gate').style.display = 'flex';
+  $('topbar').style.display = 'none';
+  $('page').style.display = 'none';
+  var b = $('gateBtn');
+  b.textContent = text || '使用 SIBH ID 登录';
+  b.disabled = false;
+  b.onclick = function(){
+    b.disabled = true; b.textContent = '正在跳转…';
+    try{ sessionStorage.setItem('sb_next', location.href); }catch(e){}
+    location.href = API + 'auth/login';
+  };
+  guestBoxOpen(false);
+}
+
+function showFatal(title, desc){
+  $('content').innerHTML = '<div class="fatal">' + EMPTY_ART + '<b>' + esc(title) + '</b><p>' + esc(desc || '') +
+    '</p><a class="btn ghost" href="/#exams" style="display:inline-flex;align-items:center">返回考试记录</a></div>';
+}
+
+function enterApp(res){
+  me = res;
+  $('gate').style.display = 'none';
+  $('topbar').style.display = '';
+  $('page').style.display = '';
+  $('whoName').textContent = res.guest ? (res.name || '访客') : (res.nickname || res.email || '');
+}
+
+function boot(){
+  if(!GUID){ $('topbar').style.display = ''; showFatal('缺少考试标识', '请从考试列表或成绩总览进入某场考试。'); return; }
+  api('auth/me').then(function(res){
+    if(!res){ showGate(); return; }
+    if(!res.logged_in){
+      showGate();
+      if(res.guest_error) guestBoxOpen(true, res.guest_error);
+      return;
+    }
+    enterApp(res);
+    loadAll();
+  });
+}
+
+function loadAll(){
+  Promise.all([
+    api('exams').catch(function(){ return null; }),
+    api('exam/detail?guid=' + encodeURIComponent(GUID))
+  ]).then(function(arr){
+    var exRes = arr[0], d = arr[1];
+    if(exRes && exRes.ok){
+      examsList = exRes.exams || [];
+      pageMeta = {student: exRes.student || '', school: exRes.school || '', grade: exRes.grade || ''};
+    }
+    if(!d) return;
+    if(!d.ok){ showFatal('加载失败', d.msg || '请稍后重试'); return; }
+    detailData = d;
+    var exam = d.exam || {};
+    document.title = (exam.name ? exam.name + ' · ' : '') + '七天灵堂';
+    $('crumbExam').textContent = exam.name || '考试详情';
+    if(!pageMeta.student) pageMeta.student = d.student || '';
+
+    var html = renderHero(d);
+    html += '<div id="subjWrap"></div><div id="drawerWrap"></div>' + renderPager(exam);
+    $('content').innerHTML = html;
+
+    if(d.detail_available && d.subjects && d.subjects.length){
+      var selectable = d.subjects.filter(function(s){ return !s.absent; });
+      $('subjWrap').innerHTML =
+        '<div class="sec-head"><span class="sec-title">考试科目</span>' +
+        '<span class="sec-note">共 ' + d.subjects.length + ' 科 · 点击科目查看答题卡原图、原卷与详情</span></div>' +
+        radarSectionHTML(d.subjects) +
+        '<div class="subj-grid">' + d.subjects.map(subjectCardHTML).join('') + '</div>';
+      $('subjWrap').querySelectorAll('.subj-card').forEach(function(el){
+        el.onclick = function(){
+          if(el.getAttribute('data-absent')) return;
+          selectSubject(el.getAttribute('data-km'), false);
+        };
+      });
+      if(selectable.length){
+        var first = selectable[0].name;
+        if(KM && selectable.some(function(s){ return s.name === KM; })) first = KM;
+        selectSubject(first, true);
+      }
+    }else{
+      var reason = d.detail_error || '科目明细暂不可用';
+      if(/参数校验|4033|非法请求|405/.test(reason)){
+        reason = '科目明细需要七天网络会员权限（该账号会员已于 2026/03/07 到期），列表总分不受影响。';
+      }else if(/不支持/.test(reason)){
+        reason = '当前绑定的查分平台不支持科目明细。';
+      }
+      $('subjWrap').innerHTML =
+        '<div class="sec-head"><span class="sec-title">考试科目</span></div>' +
+        '<div class="panel-body" style="padding:16px 18px;border:1px dashed var(--line-strong);border-radius:12px;color:var(--ink3);font-size:14px">' +
+        esc(reason) + '</div>';
+    }
+    window.scrollTo(0, 0);
+  });
+}
+
+function renderHero(d){
+  var e = d.exam || {};
+  var total = d.subject_total || {};
+  var scoreText = (e.score_num > 0) ? fmt(e.score_num) : (total.myScore ? String(total.myScore) : '—');
+  var full = total.fullScore ? '<small>/ ' + esc(total.fullScore) + '</small>' : '';
+  var grade = total.grade || '';
+  var meta = [];
+  if(pageMeta.student) meta.push('<span>' + esc(pageMeta.student) + '</span>');
+  if(pageMeta.school) meta.push('<span>' + esc(pageMeta.school) + '</span>');
+  if(pageMeta.grade) meta.push('<span>' + esc(gradeCN(pageMeta.grade)) + '</span>');
+  if(d.participant_count) meta.push('<span>参考 ' + esc(d.participant_count) + ' 人</span>');
+  if(d.published_at) meta.push('<span class="hm-pub">发布 ' + esc(d.published_at) + '</span>');
+  var unionPill = d.is_union === true ? '<span class="hero-pill">联考</span>'
+    : (d.is_union === false ? '<span class="hero-pill">校考</span>' : '');
+  var gradeHtml = '';
+  if(grade){
+    gradeHtml = '<span class="hero-grade' + gradeTone(grade) + '"><i></i>等第 ' + esc(grade) + '</span>' +
+      (d.total_grade_percentile ? '<span class="hero-grade-x">校内排名比例 ' + esc(d.total_grade_percentile) + '</span>' : '');
+  }
+  var note = (d.is_union === true && d.union_notice)
+    ? '<div class="union-note"><b>提示</b><span>' + esc(d.union_notice) + '</span></div>' : '';
+  var art = '<svg class="hero-art" viewBox="0 0 120 96" fill="none" aria-hidden="true">' +
+    '<rect x="24" y="14" width="64" height="72" rx="9" stroke="#fff" stroke-width="2" opacity=".34"/>' +
+    '<rect x="44" y="8" width="24" height="12" rx="4" fill="#fff" opacity=".26"/>' +
+    '<path d="M38 38h36M38 50h24M38 62h30" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".34"/>' +
+    '<circle cx="92" cy="62" r="18" fill="#fff" opacity=".16"/>' +
+    '<path d="M85 62l5 5 9-11" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/>' +
+    '<path d="M16 78l2.5 6 6 2.5-6 2.5L16 95l-2.5-6-6-2.5 6-2.5z" fill="#fff" opacity=".3"/></svg>';
+  return '<section class="hero">' +
+    '<div class="hero-main">' +
+      '<div class="hero-tags"><span class="hero-pill">' + esc(e.type || '考试') + '</span>' + unionPill +
+        '<span class="hero-time">' + esc(e.time || '') + '</span></div>' +
+      '<h1>' + esc(e.name || '未命名考试') + '</h1>' +
+      (meta.length ? '<div class="hero-meta">' + meta.join('') + '</div>' : '') +
+    '</div>' + art +
+    '<div class="hero-score">' +
+      '<div class="hero-score-k">总分</div>' +
+      '<div class="hero-score-v">' + esc(scoreText) + full + '</div>' +
+      (gradeHtml ? '<div class="hero-score-x">' + gradeHtml + '</div>' : '') +
+    '</div>' +
+  '</section>' + note;
+}
+
+function subjectCardHTML(s){
+  if(s.absent){
+    return '<button type="button" class="subj-card absent" data-km="' + esc(s.name) + '" data-absent="1">' +
+      '<div class="sc-top"><span class="sc-name">' + esc(s.name) + '</span></div>' +
+      '<div class="sc-score old">缺考</div>' +
+      '<div class="sc-foot"><span>无成绩与答题卡</span></div></button>';
+  }
+  var ratio = 0;
+  if(num(s.full) > 0 && num(s.score) >= 0) ratio = Math.max(0, Math.min(1, num(s.score) / num(s.full)));
+  return '<button type="button" class="subj-card' + gradeTone(s.grade) + '" data-km="' + esc(s.name) + '">' +
+    '<div class="sc-top"><span class="sc-name">' + esc(s.name) + '</span>' +
+      (s.grade ? '<span class="sc-grade">' + esc(s.grade) + '</span>' : '') + '</div>' +
+    '<div class="sc-score">' + esc(s.score) + '<small>/ ' + esc(s.full) + '</small></div>' +
+    '<div class="sc-bar"><i style="width:' + (ratio * 100).toFixed(1) + '%"></i></div>' +
+    '<div class="sc-foot"><span>' + (s.has_card ? '含答题卡原图' : '查看明细') + '</span><span class="go-txt">查看 ›</span></div>' +
+  '</button>';
+}
+
+function renderPager(exam){
+  if(!examsList.length) return '';
+  var idx = -1;
+  for(var i = 0; i < examsList.length; i++){ if(examsList[i].guid === exam.guid){ idx = i; break; } }
+  if(idx < 0) return '';
+  var newer = idx > 0 ? examsList[idx - 1] : null;
+  var older = idx < examsList.length - 1 ? examsList[idx + 1] : null;
+  var left = older
+    ? '<a href="exam.html?guid=' + encodeURIComponent(older.guid) + '"><span class="pg-k">‹ 上一场</span>' +
+      '<span class="pg-v">' + esc(older.name) + '</span><span class="pg-d">' + esc(older.time) + ' · ' + esc(older.type) + '</span></a>'
+    : '<a class="ph" href="#"></a>';
+  var right = newer
+    ? '<a class="next" href="exam.html?guid=' + encodeURIComponent(newer.guid) + '"><span class="pg-k">下一场 ›</span>' +
+      '<span class="pg-v">' + esc(newer.name) + '</span><span class="pg-d">' + esc(newer.time) + ' · ' + esc(newer.type) + '</span></a>'
+    : '<a class="ph" href="#"></a>';
+  return '<div class="pager">' + left + right + '</div>';
+}
+
+function selectSubject(km, silent){
+  curKm = km;
+  var wrap = $('subjWrap'), drawerWrap = $('drawerWrap');
+  if(!wrap || !drawerWrap) return;
+  wrap.querySelectorAll('.subj-card').forEach(function(el){
+    el.classList.toggle('act', el.getAttribute('data-km') === km);
+  });
+  var subj = null;
+  (detailData.subjects || []).forEach(function(s){ if(s.name === km) subj = s; });
+  if(!subj) return;
+  try{ history.replaceState({}, '', 'exam.html?guid=' + encodeURIComponent(GUID) + '&km=' + encodeURIComponent(km)); }catch(e){}
+  drawerWrap.innerHTML = '<section class="drawer">' +
+    '<div class="drawer-head">' +
+      (subj.grade ? '<span class="sp-grade' + gradeTone(subj.grade) + '">' + esc(subj.grade) + '</span>' : '') +
+      '<span class="sp-name">' + esc(subj.name) + '</span>' +
+      '<span class="sp-score">' + esc(subj.score) + '<span class="sp-f"> / ' + esc(subj.full) + '</span></span>' +
+      (subj.grade_percentile ? '<span class="sp-meta">校内排名比例 ' + esc(subj.grade_percentile) + '</span>' : '') +
+      (subj.original_score ? '<span class="sp-meta">原始分 ' + esc(subj.original_score) + (subj.original_full ? ' / ' + esc(subj.original_full) : '') + '</span>' : '') +
+    '</div>' +
+    '<div class="drawer-body"><div class="drawer-wait"><span class="detail-load">正在加载' + esc(km) + '详情…</span></div></div>' +
+  '</section>';
+  var box = drawerWrap.querySelector('.drawer');
+
+  api('exam/subject?guid=' + encodeURIComponent(GUID) + '&km=' + encodeURIComponent(km)).then(function(res){
+    if(curKm !== km) return;
+    if(!res || !res.ok){
+      box.querySelector('.drawer-body').innerHTML = '<div class="drawer-wait" style="padding:18px 0 10px"><span class="sp-note" style="margin:0;border:none;padding:0">' +
+        esc((res && res.msg) || '加载失败') + '</span></div>';
+      return;
+    }
+    renderDrawer(box, subj, res);
+    if(!silent) box.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }, function(){
+    if(curKm !== km) return;
+    box.querySelector('.drawer-body').innerHTML = '<div class="drawer-wait" style="padding:18px 0 10px"><span class="sp-note" style="margin:0;border:none;padding:0">网络异常，请稍后重试</span></div>';
+  });
+}
+
+function renderDrawer(box, base, res){
+  var s = res.subject || {};
+  var grade = s.grade || base.grade || '';
+  var scoreText = s.score != null && s.score !== '' ? s.score : base.score;
+  var fullText = s.full != null && s.full !== '' ? s.full : base.full;
+  var percentile = s.grade_percentile || base.grade_percentile || '';
+  var origScore = s.original_score || base.original_score || '';
+  var origFull = s.original_full || base.original_full || '';
+  var head = '<div class="drawer-head">' +
+    (grade ? '<span class="sp-grade' + gradeTone(grade) + '">' + esc(grade) + '</span>' : '') +
+    '<span class="sp-name">' + esc(s.name || base.name) + '</span>' +
+    '<span class="sp-score">' + esc(scoreText) + '<span class="sp-f"> / ' + esc(fullText) + '</span></span>' +
+    (percentile ? '<span class="sp-meta">校内排名比例 ' + esc(percentile) + '</span>' : '') +
+    (origScore ? '<span class="sp-meta">原始分 ' + esc(origScore) + (origFull ? ' / ' + esc(origFull) : '') + '</span>' : '') +
+    (s.school_total ? '<span class="sp-meta">学校参考 ' + esc(s.school_total) + ' 人</span>' : '') +
+    (s.rank_start ? '<span class="sp-rank">预估排名 ' + (s.rank_start === s.rank_end ? esc(s.rank_start) : esc(s.rank_start) + '–' + esc(s.rank_end)) + '</span>' : '') +
+  '</div>';
+
+  var h = '';
+  var hasBody = false;
+  var orig = res.cards_orig || [];
+  if(orig.length){
+    hasBody = true;
+    h += imgSection('答题卡 · 原扫描图', orig, '无水印 · 横版 · 点击查看原图', 'landscape');
+  }
+  var cards = res.cards || [];
+  if(cards.length){
+    hasBody = true;
+    h += imgSection('答题卡 · 水印版', cards, '含水印 · 横版 · 点击查看原图', 'landscape');
+  }
+  var papers = res.papers || [];
+  if(papers.length){
+    hasBody = true;
+    papers.forEach(function(p){
+      h += imgSection('原卷 · ' + (p.subject || s.name || base.name), p.urls || [], '扫描件 · 点击查看原图', 'landscape');
+    });
+  }
+  if(res.essay){
+    hasBody = true;
+    h += essaySection(res.essay);
+  }
+  var groups = splitDistri(res);
+  if(groups.options.length || groups.scores.length){
+    hasBody = true;
+    h += distriSection(groups);
+  }
+  if(!hasBody){
+    h += '<div class="drawer-empty">' + EMPTY_ART + '<div>该科目暂无可展示的答题卡、原卷或汇总数据。</div></div>';
+  }else{
+    h += '<div class="sp-note">预估排名按等第比例区间估算，非官方名次；平台未提供个人名次接口。图片链接为限时签名地址，刷新页面即可更新。</div>';
+  }
+  box.innerHTML = head + '<div class="drawer-body">' + h + '</div>';
+  bindDistMore(box);
+}
+
+function imgGrid(urls, cls){
+  return '<div class="img-grid' + (cls ? ' ' + cls : '') + '">' + urls.map(function(u){
+    return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' +
+      '<img loading="lazy" src="' + esc(u) + '" alt=""></a>';
+  }).join('') + '</div>';
+}
+
+function imgSection(title, urls, note, cls){
+  if(!urls || !urls.length) return '';
+  return '<div class="sect"><div class="sect-t">' + esc(title) +
+    (note ? '<span class="sect-note">' + esc(note) + '</span>' : '') + '</div>' + imgGrid(urls, cls) + '</div>';
+}
+
+function essaySection(e){
+  var items = [];
+  if(e.score !== undefined && e.score !== '') items.push(['个人得分', e.score + (e.full ? ' / ' + e.full : '')]);
+  if(e.avg) items.push(['年级均分', e.avg]);
+  if(e.max) items.push(['最高分', e.max]);
+  if(e.high_count) items.push(['更高分人数', e.high_count + ' 人']);
+  if(e.diff) items.push(['距最高分', e.diff + ' 分']);
+  if(e.unit) items.push(['班级', e.unit]);
+  var h = '<div class="sect"><div class="sect-t">作文' +
+    (e.th ? '<span class="sect-note">第 ' + esc(e.th) + ' 题</span>' : '') + '</div>' +
+    '<div class="essay-stats">' + items.map(function(it){
+      return '<div class="es-item"><div class="es-k">' + esc(it[0]) + '</div><div class="es-v">' + esc(it[1]) + '</div></div>';
+    }).join('') + '</div>';
+  if(e.images && e.images.length){
+    h += '<div class="sect-t" style="margin-top:16px">作文作答</div>' + imgGrid(e.images);
+  }
+  return h + '</div>';
+}
+
+function splitDistri(res){
+  if(res.distri_options || res.distri_scores){
+    return {options: res.distri_options || [], scores: res.distri_scores || []};
+  }
+  var options = [], scores = [];
+  (res.distri || []).forEach(function(row){
+    var bins = (row.options || []).map(function(o){
+      var raw = String(o.value == null ? '' : o.value).trim();
+      var m = /^\d+(?:\.\d+)?/.exec(raw);
+      var pct = m ? parseFloat(m[0]) : -1;
+      return {key:String(o.key).trim(), value:(pct >= 0 ? pct + '%' : raw), percent:(pct >= 0 ? pct : -1)};
+    }).filter(function(b){ return b.key && b.key !== '-' && b.key !== '—'; });
+    if(!bins.length) return;
+    var isOpt = bins.some(function(b){ return /^[A-H]+$/.test(b.key); });
+    if(isOpt) options.push({th: row.th, bins: bins});
+    else{
+      var nz = bins.filter(function(b){ return b.percent !== 0; });
+      if(nz.length) scores.push({th: row.th, bins: nz});
+    }
+  });
+  return {options: options, scores: scores};
+}
+
+function distOptionHTML(q){
+  var chips = (q.bins || []).map(function(b){
+    return '<span class="opt-chip"><b>' + esc(b.key) + '</b><em>' + esc(b.value) + '</em></span>';
+  }).join('');
+  return '<div class="dist-q"><div class="dist-th">第 ' + esc(q.th) + ' 题</div><div class="opt-wrap">' + chips + '</div></div>';
+}
+
+function distScoreHTML(q){
+  var rows = (q.bins || []).map(function(b){
+    var pct = (typeof b.percent === 'number' && b.percent >= 0) ? b.percent : 0;
+    return '<div class="range-row"><span>' + esc(b.key) + '</span>' +
+      '<div class="range-bar"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></div>' +
+      '<span class="range-pct">' + esc(b.value) + '</span></div>';
+  }).join('');
+  return '<div class="dist-q"><div class="dist-th">第 ' + esc(q.th) + ' 题</div><div class="range-wrap">' + rows + '</div></div>';
+}
+
+function distGroupHTML(title, rows, renderer){
+  if(!rows.length) return '';
+  var first = rows.slice(0, 10).map(renderer).join('');
+  var rest = rows.slice(10).map(renderer).join('');
+  return '<details class="sect"><summary>' + esc(title) + '（' + rows.length + ' 题）</summary>' +
+    '<div class="dist-box">' + first +
+    (rest ? '<div class="dist-rest" style="display:none">' + rest + '</div>' +
+      '<button type="button" class="btn ghost sm dist-more">显示全部（共 ' + rows.length + ' 题）</button>' : '') +
+    '</div></details>';
+}
+
+function distriSection(groups){
+  return distGroupHTML('选项分布', groups.options, distOptionHTML) +
+         distGroupHTML('得分区间分布', groups.scores, distScoreHTML);
+}
+
+function bindDistMore(box){
+  box.querySelectorAll('.dist-more').forEach(function(btn){
+    btn.onclick = function(){
+      var rest = btn.parentNode.querySelector('.dist-rest');
+      if(rest) rest.style.display = 'block';
+      btn.parentNode.removeChild(btn);
+    };
+  });
+}
+
+$('btnLogout').onclick = function(){
+  var b = $('btnLogout');
+  if(b.disabled) return;
+  if(me && me.guest){
+    // 访客模式：清除本机浏览器保存的凭据即可退出
+    clearGuestCred();
+    try{ sessionStorage.removeItem('sb_next'); }catch(e){}
+    location.href = '/';
+    return;
+  }
+  b.disabled = true; b.textContent = '正在退出…';
+  api('auth/logout', {method:'POST'}).then(function(){
+    try{ sessionStorage.removeItem('sb_next'); }catch(e){}
+    location.href = '/';
+  }, function(){
+    b.disabled = false; b.textContent = '退出';
+    alert('退出失败，请稍后重试');
+  });
+};
+
+$('gateGuestToggle').onclick = function(){
+  guestBoxOpen($('guestBox').style.display === 'none');
+};
+$('guestBtn').onclick = guestLoginSubmit;
+$('gPassword').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); guestLoginSubmit(); }
+});
+$('gAccount').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); $('gPassword').focus(); }
+});
+
+boot();
+</script>
+</body>
+</html>

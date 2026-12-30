@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>七天灵堂</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="theme.css?v=20261231a">
+<style>
+/* ---------- 布局 ---------- */
+.app{display:none;min-height:100vh}
+.app.ready{display:flex}
+.sidebar{
+  width:228px;flex:none;padding:22px 14px 16px;display:flex;flex-direction:column;gap:4px;
+  position:sticky;top:0;height:100vh;color:var(--ink);
+  background:var(--surface);
+  border-right:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 8px 20px}
+.brand-logo{width:25px;height:25px;flex:none;display:block}
+.brand-text{min-width:0}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:1.2px;line-height:1.3;color:var(--ink)}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;
+  color:var(--ink2);font-size:14px;font-weight:500;letter-spacing:.3px;
+  transition:background .12s,color .12s;
+}
+.nav-item:hover{background:var(--surface-3);color:var(--ink)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary-dark);font-weight:600;box-shadow:inset 0 0 0 1px var(--primary-line)}
+.nav-ico{width:16px;height:16px;flex:none;opacity:.75}
+.nav-item.active .nav-ico{opacity:1;color:var(--primary)}
+.sidebar-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line-soft)}
+.who{font-size:12.5px;color:var(--ink3);word-break:break-all;line-height:1.5}
+.who b{display:block;color:var(--ink);font-weight:600;font-size:13.5px;margin-bottom:1px}
+.logout{margin-top:9px;background:none;border:none;padding:0;color:var(--ink3);font-size:12.5px}
+.logout .lo-short{display:none}
+.logout:hover{color:var(--primary-dark);text-decoration:underline}
+.main{flex:1;min-width:0;padding:28px 36px 60px;max-width:1140px}
+
+.page-head{margin-bottom:22px}
+.page-title{font-size:23px;font-weight:700;letter-spacing:.4px;margin:0;color:var(--ink)}
+.page-desc{font-size:14px;color:var(--ink3);margin:5px 0 0}
+
+/* ---------- 总览顶部插画卡 ---------- */
+.ov-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:20px 24px;margin-bottom:20px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:var(--surface);
+}
+.ov-hero-text{min-width:0}
+.ov-hero .page-desc{color:var(--ink2)}
+.ov-art{width:252px;height:126px;flex:none;margin:-10px -6px -10px 0}
+
+/* ---------- 卡片 / 统计 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.stat{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 56px 14px 17px;box-shadow:var(--shadow-sm);overflow:hidden}
+.stat-ico{position:absolute;right:12px;top:14px;width:38px;height:38px;display:block}
+.stat-k{font-size:12.5px;color:var(--ink3);letter-spacing:.4px;font-weight:500}
+.stat-v{font-size:26px;font-weight:700;margin-top:4px;letter-spacing:-.6px;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.stat-v .grade-badge{font-size:12px;letter-spacing:.2px}
+.stat-x{font-size:12.5px;color:var(--ink3);margin-top:3px;line-height:1.5}
+.stat.blue{--sc:#3b5bdb}
+.stat.teal{--sc:#0ca678}
+.stat.amber{--sc:#e8590c}
+.stat.violet{--sc:#7048e8}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:22px;box-shadow:var(--shadow-sm)}
+.panel-head{padding:14px 18px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.panel-title{font-size:15px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
+.panel-title::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--primary)}
+.panel-note{font-size:12.5px;color:var(--ink3)}
+.panel-body{padding:16px 18px}
+
+/* ---------- 图表 ---------- */
+.chart-wrap{width:100%;overflow-x:auto}
+svg.chart{display:block;width:100%;height:260px;min-width:560px}
+.chart-grid{stroke:#e9eef8;stroke-width:1}
+.chart-axis{stroke:#d5deee;stroke-width:1}
+.chart-line{fill:none;stroke:var(--primary);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart-label{fill:var(--ink3);font-size:11.5px;font-family:inherit}
+.chart-val{fill:var(--ink2);font-size:12px;font-weight:600;font-family:inherit}
+.chart-band{fill:var(--ink3);font-size:12px;font-weight:700;font-family:inherit}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{
+  text-align:left;font-weight:600;color:var(--ink3);font-size:12.5px;letter-spacing:.4px;
+  padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap;
+}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:#f6f9ff}
+tbody tr:hover .cell-name{color:var(--primary-dark)}
+td.num{font-variant-numeric:tabular-nums;font-weight:700}
+td.dim{color:var(--ink3);font-size:13.5px;font-variant-numeric:tabular-nums}
+.cell-name{font-weight:500;display:flex;align-items:center;gap:9px}
+.ex-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--dc,#3b5bdb)}
+.go{width:22px;text-align:right;color:var(--ink4);font-size:17px;line-height:1;transition:transform .12s,color .12s}
+tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
+
+/* ---------- 未认领考试（限制高度，内部滚动） ---------- */
+#unclaimedPanel{margin-bottom:18px}
+#unclaimedPanel .panel-head{padding:10px 18px}
+#unclaimed{max-height:204px;overflow:auto}
+#unclaimed thead th{position:sticky;top:0;z-index:1;padding:8px 16px}
+#unclaimed tbody td{padding:8px 16px}
+#unclaimed .empty{padding:18px 16px}
+#unclaimed .empty svg.empty-art{width:96px;margin-bottom:0}
+#unclaimed .empty b{font-size:14px;margin-bottom:2px}
+
+/* ---------- 设置 ---------- */
+.rows{display:grid;grid-template-columns:124px 1fr;gap:10px 16px;font-size:14.5px}
+.rows dt{color:var(--ink3);font-size:13.5px}
+.rows dd{margin:0;word-break:break-all}
+.platform-fixed{display:flex;align-items:center;gap:10px;min-height:42px;flex-wrap:wrap}
+.platform-fixed-note{font-size:12.5px;color:var(--ink3)}
+.secure-note{display:flex;align-items:flex-start;gap:11px;margin-top:14px;padding:11px 13px;border:1px solid #c9ecdf;background:var(--ok-soft);border-radius:11px;font-size:12.5px;line-height:1.7;color:#2b5b4b}
+.secure-ico{width:34px;height:34px;flex:none;margin-top:1px}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink4);font-size:12.5px}
+.foot .ack{margin-top:6px;color:var(--ink3);line-height:1.8}
+.foot .ack a{color:var(--primary-dark);text-decoration:none}
+.foot .ack a:hover{text-decoration:underline}
+.foot .ack .ack-sep{margin:0 4px;color:var(--ink4)}
+.ack-list{display:flex;flex-direction:column;gap:12px}
+.ack-item{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ack-item b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.ack-item a{color:var(--primary-dark);font-weight:600}
+.ack-item a:hover{text-decoration:underline}
+.ack-item span{font-size:12.5px;color:var(--ink3);line-height:1.6}
+
+@media(max-width:900px){ .stats{grid-template-columns:repeat(2,1fr)} }
+@media(max-width:760px){
+  .app.ready{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;gap:5px;padding:10px 10px;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line)}
+  .brand{display:flex;padding:0;margin-right:0;flex:none;gap:6px}
+  .brand-logo{width:20px;height:20px}
+  .brand-name{font-size:14px;letter-spacing:.4px;white-space:nowrap}
+  .nav-item{padding:7px 7px;gap:5px;font-size:13px;white-space:nowrap;flex:none}
+  .nav-ico{width:15px;height:15px}
+  .sidebar-foot{margin:0 0 0 auto;padding:0;border:none;display:flex;align-items:center;gap:8px;flex:none}
+  .who{display:none}
+  .logout{margin:0;white-space:nowrap}
+  .logout .lo-full{display:none}
+  .logout .lo-short{display:inline}
+  @media(max-width:380px){
+    .sidebar{gap:4px;padding:10px 8px}
+    .brand-logo{width:18px;height:18px}
+    .brand{gap:5px}
+    .brand-name{font-size:13px}
+    .nav-item{padding:6px 5px;gap:4px;font-size:12.5px}
+    .nav-ico{width:14px;height:14px}
+    .logout{font-size:12px}
+  }
+  .main{padding:20px 14px 50px}
+  .stat{padding-right:46px}
+  .stat-ico{width:32px;height:32px;right:9px;top:12px}
+  .ov-hero{padding:16px 16px;gap:10px}
+  .ov-art{width:136px;height:68px;margin:-4px -4px -4px 0}
+  .rows{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" style="display:none">
+  <div class="gate-inner">
+    <svg class="gate-art" viewBox="0 0 168 120" fill="none" aria-hidden="true">
+        <ellipse cx="84" cy="104" rx="62" ry="9" fill="#e8eefc"/>
+        <circle cx="140" cy="26" r="14" fill="#e3f7f0"/>
+        <circle cx="28" cy="34" r="9" fill="#fff5e0"/>
+        <rect x="36" y="82" width="88" height="14" rx="5" fill="#3b5bdb"/>
+        <rect x="44" y="70" width="76" height="13" rx="5" fill="#6b8afd"/>
+        <rect x="40" y="59" width="72" height="12" rx="5" fill="#0ca678"/>
+        <rect x="54" y="84" width="11" height="6" rx="2" fill="#fff" opacity=".72"/>
+        <path d="M50 68c12-5 26-8 40-9 11 .5 20 2 29 5v-5c-9-3-19-5-29-5-14 1-26 4-40 9z" fill="#fff" opacity=".5"/>
+        <path d="M84 28l36 13-36 13-36-13z" fill="#243b8f"/>
+        <path d="M66 47v12c0 7 10 11 18 11s18-4 18-11V47l-18 6.5z" fill="#3b5bdb"/>
+        <circle cx="120" cy="41" r="3" fill="#f0b429"/>
+        <path d="M120 44v13" stroke="#f0b429" stroke-width="2.4" stroke-linecap="round"/>
+        <g transform="rotate(35 136 76)">
+          <rect x="126" y="62" width="10" height="34" rx="3" fill="#f0b429"/>
+          <path d="M126 96l5 11 5-11z" fill="#e8590c"/>
+          <rect x="126" y="62" width="10" height="6" rx="2" fill="#ffd43b"/>
+        </g>
+        <path d="M22 60l2.5 6 6 2.5-6 2.5L22 77l-2.5-6-6-2.5 6-2.5z" fill="#b7c8ff"/>
+        <path d="M146 86l1.8 4.2 4.2 1.8-4.2 1.8L146 98l-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#b7e8d8"/>
+      </svg>
+    <h1><svg class="gate-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateI)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>七天灵堂</h1>
+    <p class="gate-tag">成绩查询 · 清晰记录每一步</p>
+    <button class="gate-btn" id="gateBtn">使用 SIBH ID 登录</button>
+    <div class="gate-note">使用 SIBH ID 账号登录<br>首次登录将自动创建账户</div>
+    <div class="gate-sep"><span>或</span></div>
+    <button class="gate-btn ghost" id="gateGuestToggle" type="button">访客模式 · 使用七天学堂账号</button>
+    <div class="gate-guest" id="guestBox" style="display:none">
+      <div class="gate-msg" id="guestMsg"></div>
+      <div class="field">
+        <label for="gAccount">七天学堂账号（手机号或邮箱）</label>
+        <input type="text" id="gAccount" autocomplete="username" placeholder="请输入七天学堂账号">
+      </div>
+      <div class="field">
+        <label for="gPassword">密码</label>
+        <input type="password" id="gPassword" autocomplete="current-password" placeholder="请输入七天学堂密码">
+      </div>
+      <button class="gate-btn" id="guestBtn" type="button">进入访客模式</button>
+      <div class="gate-note">无需注册本平台账号<br>账号密码仅保存在本机浏览器，不会保存到服务器</div>
+    </div>
+  </div>
+</div>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgSide)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="brand-text">
+        <div class="brand-name">七天灵堂</div>
+      </div>
+    </div>
+    <a class="nav-item active" data-page="overview" href="#overview">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l6-6 4 4 7-7"/></svg>
+      成绩总览
+    </a>
+    <a class="nav-item" data-page="exams" href="#exams">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      考试记录
+    </a>
+    <a class="nav-item" data-page="settings" href="#settings">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.7 1.7 0 008 19.4a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H2a2 2 0 110-4h.1A1.7 1.7 0 004.6 8a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V2a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H22a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+      设置
+    </a>
+    <div class="sidebar-foot">
+      <div class="who"><b id="whoName">—</b><span id="whoMail"></span></div>
+      <button class="logout" id="btnLogout"><span class="lo-full">退出登录</span><span class="lo-short">退出</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="page-overview">
+      <div class="ov-hero">
+        <div class="ov-hero-text">
+          <h1 class="page-title">成绩总览</h1>
+          <p class="page-desc" id="ovDesc">加载中…</p>
+        </div>
+        <svg class="ov-art" viewBox="0 0 300 150" fill="none" aria-hidden="true">
+          <circle cx="230" cy="62" r="54" fill="#dfe8ff"/>
+          <circle cx="96" cy="118" r="26" fill="#e3f7f0"/>
+          <rect x="150" y="22" width="112" height="104" rx="12" fill="#fff" stroke="#c5d3fb" stroke-width="2"/>
+          <rect x="172" y="12" width="68" height="20" rx="8" fill="#3b5bdb"/>
+          <circle cx="206" cy="22" r="6" fill="#fff" opacity=".85"/>
+          <rect x="168" y="46" width="42" height="7" rx="3.5" fill="#c5d3fb"/>
+          <rect x="168" y="61" width="64" height="5" rx="2.5" fill="#e2e8f3"/>
+          <rect x="168" y="92" width="11" height="20" rx="3" fill="#0ca678"/>
+          <rect x="185" y="84" width="11" height="28" rx="3" fill="#3b5bdb"/>
+          <rect x="202" y="76" width="11" height="36" rx="3" fill="#6b8afd"/>
+          <rect x="219" y="88" width="11" height="24" rx="3" fill="#d9820b"/>
+          <path d="M170 80l18-12 16 7 22-19" stroke="#0ca678" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M219 55l10-2-1 10" stroke="#0ca678" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="52" y="104" width="78" height="13" rx="5" fill="#3b5bdb"/>
+          <rect x="60" y="92" width="68" height="12" rx="5" fill="#6b8afd"/>
+          <rect x="56" y="81" width="62" height="11" rx="5" fill="#0ca678"/>
+          <rect x="66" y="106" width="12" height="5" rx="2" fill="#fff" opacity=".75"/>
+          <g transform="translate(74 44)">
+            <path d="M18 0l30 11-30 11L-12 11z" fill="#243b8f"/>
+            <path d="M2 17v10c0 6 8 9 16 9s16-3 16-9V17L18 23z" fill="#3b5bdb"/>
+            <circle cx="48" cy="11" r="2.6" fill="#f0b429"/>
+            <path d="M48 14v11" stroke="#f0b429" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <path d="M244 26l36-14-12 30-8-8-16-8z" fill="#fff" stroke="#9db4ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M280 12l-20 22 8 4" stroke="#9db4ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M22 40l2.2 5.4 5.4 2.2-5.4 2.2L22 55l-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#b7c8ff"/>
+          <path d="M128 22l1.7 4 4 1.7-4 1.7-1.7 4-1.7-4-4-1.7 4-1.7z" fill="#f5dfae"/>
+        </svg>
+      </div>
+      <div id="ovMsg" class="msg"></div>
+      <div class="stats" id="stats"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">等第趋势</span>
+          <span class="panel-note" id="chartNote"></span>
+        </div>
+        <div class="panel-body"><div class="chart-wrap" id="chart"></div></div>
+      </div>
+    </section>
+
+    <section id="page-exams" style="display:none">
+      <div class="page-head">
+        <h1 class="page-title">考试记录</h1>
+        <p class="page-desc">点击任意一场考试，进入专属成绩单页查看科目、答题卡原图与原卷</p>
+      </div>
+      <div id="exMsg" class="msg"></div>
+      <div class="panel" id="unclaimedPanel" style="display:none">
+        <div class="panel-head">
+          <span class="panel-title">未认领考试</span>
+          <span class="panel-note" id="unclaimedNote"></span>
+        </div>
+        <div id="unclaimed"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">全部考试</span>
+          <span class="panel-note" id="allNote"></span>
+        </div>
+        <div id="all"></div>
+      </div>
+    </section>
+
+    <section id="page-settings" style="display:none">
+      <div class="page-head">
+        <h1 class="page-title">设置</h1>
+        <p class="page-desc">绑定七天学堂账号后即可查询成绩</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">已绑定账号</span>
+          <span class="panel-note" id="acctListNote"></span></div>
+        <div id="acctMsg" class="msg" style="margin:12px 16px 0"></div>
+        <div id="acctList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">当前绑定</span></div>
+        <div class="panel-body">
+          <dl class="rows" id="bindInfo"><dt>状态</dt><dd>加载中…</dd></dl>
+          <div id="unbindMsg" class="msg" style="margin:14px 0 0"></div>
+          <div style="margin-top:16px"><button class="btn danger" id="btnUnbind">解除当前绑定</button></div>
+        </div>
+      </div>
+
+      <div class="panel" id="bindPanel">
+        <div class="panel-head"><span class="panel-title">绑定七天学堂账号</span></div>
+        <div class="panel-body" style="max-width:420px">
+          <div class="field">
+            <label>查分平台</label>
+            <div class="platform-fixed"><span class="tag blue">七天学堂</span><span class="platform-fixed-note">当前仅支持七天学堂</span></div>
+          </div>
+          <div class="field">
+            <label>账号（手机号或邮箱）</label>
+            <input type="text" id="fAccount" autocomplete="username" placeholder="请输入七天学堂账号">
+          </div>
+          <div class="field">
+            <label>密码</label>
+            <input type="password" id="fPassword" autocomplete="current-password" placeholder="七天学堂登录密码">
+          </div>
+          <div id="bindMsg" class="msg"></div>
+          <button class="btn" id="btnBind">绑定并验证</button>
+          <div class="secure-note">
+            <svg class="secure-ico" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M20 5l13 5v10c0 8-5.5 13.5-13 15-7.5-1.5-13-7-13-15V10z" fill="#fff" stroke="#0ca678" stroke-width="2"/>
+              <path d="M14.5 20.5l4 4 7-8" stroke="#0ca678" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+              可添加多个七天学堂账号，绑定后随时切换。<br>
+              账号与密码使用 AES-256-GCM 加密后保存在服务器，密钥单独存放；解除绑定即清除。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">账户</span></div>
+        <div class="panel-body"><dl class="rows" id="acctInfo"></dl></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">致谢</span>
+          <span class="panel-note">本站已开源，并基于以下开源项目实现</span></div>
+        <div class="panel-body">
+          <div class="ack-list">
+            <div class="ack-item">
+              <div><b>七天灵堂 · 本站源码</b><span>本页面前端与 Web 后端的开源仓库</span></div>
+              <a href="https://github.com/sibaihua/qitianlingtang" target="_blank" rel="noopener noreferrer">github.com/sibaihua/qitianlingtang ↗</a>
+            </div>
+            <div class="ack-item">
+              <div><b>ScoreBot-Go</b><span>成绩查询机器人 / 命令行版的原始实现与登录、查询流程参考</span></div>
+              <a href="https://github.com/Xuuyuan/ScoreBot-Go" target="_blank" rel="noopener noreferrer">github.com/Xuuyuan/ScoreBot-Go ↗</a>
+            </div>
+            <div class="ack-item">
+              <div><b>MagicMirror</b><span>七天学堂小程序接口、报告字段与答题卡处理方案的整理与参考</span></div>
+              <a href="https://github.com/Xuuyuan/MagicMirror" target="_blank" rel="noopener noreferrer">github.com/Xuuyuan/MagicMirror ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot">
+      七天灵堂 · 成绩记录与查询
+      <div class="ack">开源：
+        <a href="https://github.com/sibaihua/qitianlingtang" target="_blank" rel="noopener noreferrer">sibaihua/qitianlingtang</a>
+        <span class="ack-sep">·</span>
+        致谢：
+        <a href="https://github.com/Xuuyuan/ScoreBot-Go" target="_blank" rel="noopener noreferrer">Xuuyuan/ScoreBot-Go</a>
+        <span class="ack-sep">·</span>
+        <a href="https://github.com/Xuuyuan/MagicMirror" target="_blank" rel="noopener noreferrer">Xuuyuan/MagicMirror</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+var API = '/sbapi/';
+var me = null, exams = [], curPage = 'overview';
+var settingsLoaded = false, unclaimedLoaded = false;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fmt(n){ return (Math.round(n*10)/10).toString(); }
+function examUrl(e){ return 'exam.html?guid=' + encodeURIComponent(e.guid); }
+function typeTone(t){
+  t = String(t || '');
+  if(/月考/.test(t)) return 'blue';
+  if(/周测|周练|周考/.test(t)) return 'teal';
+  if(/期中|期末/.test(t)) return 'amber';
+  return 'violet';
+}
+function typeColor(t){
+  return {blue:'#3b5bdb', teal:'#0c9ea8', amber:'#e8590c', violet:'#7048e8'}[typeTone(t)];
+}
+
+/* ---------- 等第配色与矢量素材 ---------- */
+var GRADE_COLORS = {A:'#0ca678', B:'#3b5bdb', C:'#d9820b', D:'#e8590c', E:'#e03131'};
+var GRADE_SOFT   = {A:'#e3f7f0', B:'#eaf0ff', C:'#fff5e0', D:'#fff0e3', E:'#ffecec'};
+function gradeLetter(g){
+  var c = String(g == null ? '' : g).trim().toUpperCase().charAt(0);
+  return GRADE_COLORS[c] ? c : '';
+}
+function gradeTone(g){ var c = gradeLetter(g); return c ? ' g-' + c.toLowerCase() : ''; }
+function gradeBadge(g){
+  if(!g) return '';
+  return '<span class="grade-badge' + gradeTone(g) + '">' + esc(g) + '</span>';
+}
+var EMPTY_ART = '<svg class="empty-art" viewBox="0 0 180 120" fill="none" aria-hidden="true">' +
+  '<ellipse cx="90" cy="104" rx="60" ry="9" fill="#e9eef8"/>' +
+  '<path d="M42 58h96v38a6 6 0 01-6 6H48a6 6 0 01-6-6z" fill="#eef3fc" stroke="#cfd8ea" stroke-width="2"/>' +
+  '<rect x="60" y="26" width="60" height="42" rx="6" fill="#fff" stroke="#cfd8ea" stroke-width="2" transform="rotate(-4 90 47)"/>' +
+  '<rect x="71" y="33" width="40" height="5" rx="2.5" fill="#c5d3fb" transform="rotate(-4 90 47)"/>' +
+  '<rect x="71" y="44" width="28" height="4" rx="2" fill="#e2e8f3" transform="rotate(-4 90 47)"/>' +
+  '<path d="M36 68l12-14h84l12 14v26a6 6 0 01-6 6H42a6 6 0 01-6-6z" fill="#f7f9ff" stroke="#cfd8ea" stroke-width="2"/>' +
+  '<path d="M36 68h108" stroke="#cfd8ea" stroke-width="2"/>' +
+  '<rect x="78" y="80" width="24" height="7" rx="3.5" fill="#c5d3fb"/>' +
+  '<circle cx="142" cy="34" r="7" fill="#fff5e0"/><circle cx="146" cy="34" r="2" fill="#f0b429"/>' +
+  '<path d="M28 30l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#b7e8d8"/></svg>';
+function emptyHTML(title, desc){
+  return '<div class="empty">' + EMPTY_ART + '<b>' + esc(title) + '</b>' + esc(desc || '') + '</div>';
+}
+var STAT_ICONS = {
+  blue: '<svg class="stat-ico" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#eaf0ff"/><rect x="11" y="9" width="18" height="23" rx="4" fill="#fff" stroke="#3b5bdb" stroke-width="2"/><rect x="16" y="6.5" width="8" height="5" rx="2.5" fill="#3b5bdb"/><path d="M15 18h10M15 22.5h10M15 27h6" stroke="#6b8afd" stroke-width="2" stroke-linecap="round"/></svg>',
+  teal: '<svg class="stat-ico" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#e3f7f0"/><path d="M10 26l7-8 5 5 8-10" stroke="#0ca678" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13h6v6" stroke="#0ca678" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="26" r="2.2" fill="#0ca678"/></svg>',
+  amber: '<svg class="stat-ico" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#fff0e3"/><path d="M14 10h12v7a6 6 0 01-12 0z" fill="#fff" stroke="#e8590c" stroke-width="2"/><path d="M14 12h-4v3a4 4 0 004 4M26 12h4v3a4 4 0 01-4 4" stroke="#e8590c" stroke-width="2" stroke-linecap="round"/><path d="M20 23v5M15 30h10" stroke="#e8590c" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  violet: '<svg class="stat-ico" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#efe9ff"/><path d="M10 26a10 10 0 1120 0" stroke="#7048e8" stroke-width="2.4" stroke-linecap="round"/><path d="M20 26l6-7" stroke="#7048e8" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="26" r="2.4" fill="#7048e8"/><path d="M9 30h22" stroke="#d8cbff" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- 访客模式：凭据只保存在本机浏览器（localStorage），随请求头发送给后端 ---------- */
+var GUEST_KEY = 'sb_guest';
+function getGuestCred(){
+  try{
+    var g = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
+    if(g && g.account && g.password) return g;
+  }catch(e){}
+  return null;
+}
+function setGuestCred(account, password){
+  try{ localStorage.setItem(GUEST_KEY, JSON.stringify({account: account, password: password})); }catch(e){}
+}
+function clearGuestCred(){ try{ localStorage.removeItem(GUEST_KEY); }catch(e){} }
+function guestCredHeader(){
+  var g = getGuestCred();
+  if(!g) return '';
+  try{ return btoa(unescape(encodeURIComponent(JSON.stringify({a: g.account, p: g.password})))); }catch(e){ return ''; }
+}
+function guestBoxOpen(show, msg){
+  var box = $('guestBox'); if(!box) return;
+  box.style.display = show ? '' : 'none';
+  var m = $('guestMsg'); if(m) m.textContent = msg || '';
+  if(show){
+    var g = getGuestCred();
+    if(g && !$('gAccount').value) $('gAccount').value = g.account;
+    setTimeout(function(){
+      var target = ($('gAccount').value && !msg) ? $('gPassword') : $('gAccount');
+      if(target) target.focus();
+    }, 30);
+  }
+}
+function guestLoginSubmit(){
+  var acc = $('gAccount').value.trim(), pw = $('gPassword').value.trim();
+  var m = $('guestMsg'); m.textContent = '';
+  if(!acc || !pw){ m.textContent = '请填写七天学堂账号和密码'; return; }
+  var b = $('guestBtn'); b.disabled = true; b.textContent = '正在验证七天学堂账号…';
+  setGuestCred(acc, pw);
+  return api('guest/login', {method:'POST', body:{account:acc, password:pw}}).then(function(res){
+    b.disabled = false; b.textContent = '进入访客模式';
+    if(!res || !res.ok){
+      clearGuestCred();
+      m.textContent = (res && res.msg) || '登录失败，请检查账号密码';
+      return;
+    }
+    $('gPassword').value = '';
+    afterLogin(res);
+  }, function(){
+    b.disabled = false; b.textContent = '进入访客模式';
+    m.textContent = '网络异常，请稍后重试';
+  });
+}
+
+function api(path, opts){
+  opts = opts || {};
+  opts.credentials = 'same-origin';
+  opts.headers = opts.headers || {};
+  var gh = guestCredHeader();
+  if(gh) opts.headers['X-Guest-Cred'] = gh;
+  if(opts.body && typeof opts.body === 'object'){
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.body);
+  }
+  return fetch(API + path, opts).then(function(r){
+    if(r.status === 401){ showGate('登录状态已失效，请重新登录'); return null; }
+    return r.json().catch(function(){ return {ok:false,msg:'响应解析失败'}; });
+  });
+}
+
+function showGate(text){
+  $('gate').style.display = 'flex';
+  $('app').className = 'app';
+  var b = $('gateBtn');
+  b.textContent = text || '使用 SIBH ID 登录';
+  b.disabled = false;
+  b.onclick = function(){ goLogin(); };
+  guestBoxOpen(false);
+}
+
+function goLogin(){
+  var b = $('gateBtn');
+  b.disabled = true;
+  b.textContent = '正在跳转…';
+  location.href = API + 'auth/login';
+}
+
+function boot(){
+  var q = new URLSearchParams(location.search);
+  var err = q.get('error');
+  if(err){ showGate('登录被取消，请重新登录'); return; }
+  if(q.get('code')){
+    $('gate').style.display = 'flex';
+    var b = $('gateBtn');
+    b.disabled = true; b.textContent = '正在完成登录…';
+    return api('auth/callback', {method:'POST', body:{code:q.get('code'), state:q.get('state')||''}})
+      .then(function(res){
+        history.replaceState({}, '', location.pathname + (location.hash || ''));
+        if(!res || !res.ok){ showGate('登录失败，请重新登录'); return; }
+        return afterLogin();
+      });
+  }
+  return api('auth/me').then(function(res){
+    if(!res){ showGate(); return; }
+    if(!res.logged_in){
+      showGate();
+      if(res.guest_error) guestBoxOpen(true, res.guest_error);
+      return;
+    }
+    return afterLogin(res);
+  });
+}
+
+function afterLogin(res){
+  return (res ? Promise.resolve(res) : api('auth/me')).then(function(r){
+    if(!r || !r.logged_in){ location.href = API + 'auth/login'; return; }
+    me = r;
+    $('gate').style.display = 'none';
+    $('app').className = 'app ready';
+    try{
+      var next = sessionStorage.getItem('sb_next');
+      if(next){
+        sessionStorage.removeItem('sb_next');
+        if(next.indexOf(location.origin) === 0 && next.indexOf('exam.html') > 0){ location.href = next; return; }
+      }
+    }catch(e){}
+    if(r.guest){
+      $('whoName').textContent = r.name || '访客';
+      $('whoMail').textContent = '访客模式 · 凭据保存在本机';
+      $('acctInfo').innerHTML =
+        '<dt>登录方式</dt><dd><span class="tag blue">访客模式</span></dd>' +
+        '<dt>七天学堂账号</dt><dd>' + esc(r.account || '—') + '</dd>' +
+        '<dt>姓名</dt><dd>' + esc(r.name || r.nickname || '—') + '</dd>' +
+        '<dt>学校</dt><dd>' + esc(r.school || '—') + '</dd>' +
+        '<dt>年级</dt><dd>' + esc(r.grade || '—') + '</dd>';
+    }else{
+      $('whoName').textContent = r.nickname || r.email || '已登录';
+      $('whoMail').textContent = r.email || '';
+      $('acctInfo').innerHTML =
+        '<dt>用户标识</dt><dd>' + esc(r.user_id) + '</dd>' +
+        '<dt>昵称</dt><dd>' + esc(r.nickname || '—') + '</dd>' +
+        '<dt>邮箱</dt><dd>' + esc(r.email || '—') + '</dd>';
+    }
+    var h = (location.hash || '').replace('#','');
+    if(h === 'exams' || h === 'settings') go(h);
+    // 首屏只加载成绩总览需要的数据，设置与未认领考试在进入对应页面时再懒加载。
+    loadExams();
+  });
+}
+
+function loadExams(){
+  if(!me || !me.bound){
+    $('ovDesc').textContent = '尚未绑定查分账号';
+    $('stats').innerHTML = '';
+    $('chart').innerHTML = '';
+    var tip = emptyHTML('请先绑定查分账号', '在「设置」中绑定七天学堂账号后即可查看成绩');
+    $('all').innerHTML = tip;
+    $('allNote').textContent = '';
+    return;
+  }
+  $('ovDesc').textContent = '正在同步考试数据…';
+  var sk = '<div style="padding:18px 16px"><div class="skeleton" style="width:60%"></div>' +
+           '<div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:45%"></div></div>';
+  $('all').innerHTML = sk;
+
+  return api('exams').then(function(res){
+    if(!res) return;
+    if(!res.ok){
+      $('ovMsg').className = 'msg err';
+      $('ovMsg').textContent = res.msg || '加载失败';
+      $('exMsg').className = 'msg err';
+      $('exMsg').textContent = res.msg || '加载失败';
+      $('ovDesc').textContent = '同步失败';
+      $('all').innerHTML = emptyHTML('加载失败', res.msg || '');
+      return;
+    }
+    $('ovMsg').textContent = ''; $('exMsg').textContent = '';
+    $('ovMsg').className = 'msg'; $('exMsg').className = 'msg';
+    exams = res.exams || [];
+    $('ovDesc').textContent =
+      (res.student ? res.student + ' · ' : '') + (res.school || '') +
+      (res.grade ? ' · ' + gradeCN(res.grade) : '') + ' · 同步于 ' + (res.synced_at || '');
+    renderStats();
+    renderChart();
+    renderTable($('all'), exams, 'allNote', '共 ' + exams.length + ' 场');
+    if(res.notes && res.notes.length){
+      $('ovMsg').className = 'msg';
+      $('ovMsg').textContent = res.notes.join('　');
+    }
+  });
+}
+
+var GRADE_CN = {G1:'高一',G2:'高二',G3:'高三'};
+function gradeCN(g){ return GRADE_CN[String(g||'').toUpperCase()] || g || ''; }
+
+function renderStats(){
+  var scored = exams.filter(function(e){ return e.score_num > 0; });
+  var major = scored.filter(function(e){ return e.type === '月考'; });
+  var minor = scored.filter(function(e){ return e.type !== '月考'; });
+  var latest = scored.length ? scored[0] : null;
+  var best = null, sum = 0;
+  scored.forEach(function(e){
+    sum += e.score_num;
+    if(!best || e.score_num > best.score_num) best = e;
+  });
+  var prev = scored.length > 1 ? scored[1] : null;
+  var delta = (latest && prev) ? (latest.score_num - prev.score_num) : null;
+  var avgNote = major.length && minor.length
+    ? '月考均 ' + fmt(major.reduce(function(s,e){return s+e.score_num;},0)/major.length) +
+      ' · 周测均 ' + fmt(minor.reduce(function(s,e){return s+e.score_num;},0)/minor.length)
+    : scored.length + ' 场有成绩';
+  var cells = [
+    {k:'考试场次', v:String(exams.length), x:'全部已认领考试', tone:'blue'},
+    {k:'最近得分', v: latest ? fmt(latest.score_num) : '—',
+      x: latest ? (delta === null ? latest.type + ' · ' + latest.name
+                               : (delta >= 0 ? '▲ ' : '▼ ') + fmt(Math.abs(delta)) + ' 较上次') : '暂无成绩',
+      tone:'teal', badge: latest ? gradeBadge(latest.grade) : ''},
+    {k:'最高分', v: best ? fmt(best.score_num) : '—', x: best ? best.type + ' · ' + best.name : '暂无成绩',
+      tone:'amber', badge: best ? gradeBadge(best.grade) : ''},
+    {k:'平均分', v: scored.length ? fmt(sum / scored.length) : '—', x: avgNote, tone:'violet'}
+  ];
+  $('stats').innerHTML = cells.map(function(c){
+    return '<div class="stat ' + c.tone + '">' + (STAT_ICONS[c.tone] || '') +
+           '<div class="stat-k">' + esc(c.k) + '</div>' +
+           '<div class="stat-v">' + esc(c.v) + (c.badge ? c.badge : '') + '</div>' +
+           '<div class="stat-x">' + esc(c.x) + '</div></div>';
+  }).join('');
+}
+
+function gradeRank(g){
+  var s = String(g || '').trim();
+  var m = /^([A-Ea-e])(?:[-\s]?([1-5])|[\+\-])?$/.exec(s);
+  if(m) return (m[1].toUpperCase().charCodeAt(0) - 65) * 5 + (m[2] ? parseInt(m[2], 10) - 1 : 2);
+  if(/^[Ee]$/.test(s)) return 20; // 等第 E（无次级）
+  return null;
+}
+
+function renderChart(){
+  var pts = exams.filter(function(e){ return e.score_num > 0 && gradeRank(e.grade) !== null; }).slice().reverse();
+  if(pts.length < 2){
+    $('chart').innerHTML = '<div class="empty" style="padding:40px 0">' + EMPTY_ART +
+      '<b>暂无足够数据</b>至少需要两场带等第的考试才能绘制趋势</div>';
+    $('chartNote').textContent = '';
+    return;
+  }
+  var hasMajor = pts.some(function(p){ return p.type === '月考'; });
+  var hasMinor = pts.some(function(p){ return p.type !== '月考'; });
+  var ranks = pts.map(function(p){ return gradeRank(p.grade); });
+  var maxRank = Math.max.apply(null, ranks);
+  var letterCount = Math.min(5, Math.max(4, Math.ceil((maxRank + 1) / 5)));
+  var W = 900, H = 260, padL = 46, padR = 22, padT = 24, padB = 42;
+  var topRank = -0.5, bottomRank = letterCount * 5 - 0.5;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  var X = function(i){ return padL + iw * i / (pts.length - 1); };
+  var Y = function(r){ return padT + ih * (r - topRank) / (bottomRank - topRank); };
+
+  // 纵轴按等第分带（A/B/C/D/E），A 在最上方，每个分带用对应等第色浅底。
+  var g = '';
+  for(var li = 0; li < letterCount; li++){
+    var letter = String.fromCharCode(65 + li);
+    var yTop = Y(li * 5 - 0.5), yBot = Y((li + 1) * 5 - 0.5);
+    g += '<rect x="' + padL + '" y="' + yTop + '" width="' + iw + '" height="' + (yBot - yTop) +
+         '" fill="' + (GRADE_SOFT[letter] || '#f5f7fb') + '" opacity=".62"/>';
+    g += '<line class="chart-grid" x1="' + padL + '" y1="' + yBot + '" x2="' + (W - padR) + '" y2="' + yBot + '"/>';
+    g += '<text class="chart-band" x="' + (padL - 14) + '" y="' + (Y(li * 5 + 2) + 4) + '" text-anchor="end" fill="' +
+         (GRADE_COLORS[letter] || '#7f8ba6') + '">' + letter + '</text>';
+  }
+  g += '<line class="chart-grid" x1="' + padL + '" y1="' + Y(topRank) + '" x2="' + (W - padR) + '" y2="' + Y(topRank) + '"/>';
+  var seqOf = function(pred){
+    var seq = [];
+    pts.forEach(function(p, i){ if(pred(p)) seq.push(X(i) + ',' + Y(gradeRank(p.grade))); });
+    return seq;
+  };
+  var dots = pts.map(function(p, i){
+    var major = p.type === '月考';
+    var col = GRADE_COLORS[gradeLetter(p.grade) || 'B'] || '#3b5bdb';
+    return '<a href="' + esc(examUrl(p)) + '"><circle cx="' + X(i) + '" cy="' + Y(gradeRank(p.grade)) + '" r="' + (major ? 4.4 : 3.2) +
+      '" fill="' + (major ? '#fff' : col) + '" stroke="' + col + '" stroke-width="' + (major ? 2.4 : 1.4) + '"' +
+      (major ? '' : ' opacity=".85"') + '><title>' +
+      esc(p.name) + '（' + esc(p.type) + '）：等第 ' + esc(p.grade) + '（' + fmt(p.score_num) + ' 分）</title></circle></a>';
+  }).join('');
+  var labelAll = !hasMajor || pts.length <= 12;
+  var marks = pts.map(function(p, i){
+    var major = p.type === '月考';
+    if(!major && !labelAll) return '';
+    var anchor = i === 0 ? 'start' : (i === pts.length - 1 ? 'end' : 'middle');
+    var col = GRADE_COLORS[gradeLetter(p.grade) || 'B'] || '#3b5bdb';
+    return '<text class="chart-val" x="' + X(i) + '" y="' + (Y(gradeRank(p.grade)) - 10) + '" text-anchor="' + anchor + '" fill="' + col + '"' +
+      (major ? '' : ' opacity=".78"') + '>' + esc(p.grade) + '</text>';
+  }).join('');
+  var lstep = Math.ceil(pts.length / 8);
+  var xlab = pts.map(function(p, i){
+    if(pts.length > 8 && i % lstep) return '';
+    return '<text class="chart-label" x="' + X(i) + '" y="' + (H - 14) + '" text-anchor="middle">' + esc((p.time || '').slice(5)) + '</text>';
+  }).join('');
+
+  var minorSeq = seqOf(function(p){ return p.type !== '月考'; });
+  var majorSeq = seqOf(function(p){ return p.type === '月考'; });
+  var series = '';
+  if(hasMinor && hasMajor && minorSeq.length > 1){
+    series += '<polyline points="' + minorSeq.join(' ') + '" fill="none" stroke="#c3cfe8" ' +
+              'stroke-width="1.3" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  if(hasMajor && majorSeq.length > 1){
+    series += '<polyline class="chart-line" points="' + majorSeq.join(' ') + '"/>';
+  }else if(!hasMajor){
+    series += '<polyline class="chart-line" points="' +
+      pts.map(function(p, i){ return X(i) + ',' + Y(gradeRank(p.grade)); }).join(' ') + '"/>';
+  }
+
+  var legend = '<div class="grade-legend">';
+  for(var k = 0; k < letterCount; k++){
+    var L = String.fromCharCode(65 + k);
+    legend += '<span><i style="background:' + (GRADE_COLORS[L] || '#7f8ba6') + '"></i>' + L + '</span>';
+  }
+  legend += '<span style="color:var(--ink3)">A 最高</span></div>';
+  $('chart').innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + g + series + dots + marks + xlab + '</svg>' + legend;
+  $('chartNote').textContent = '纵轴为总分等第（A 最高）· ' +
+    (hasMajor && hasMinor ? '实线 月考 · 虚线 周测 · ' : '') + '共 ' + pts.length + ' 场';
+}
+
+function renderTable(box, list, noteId, note){
+  if(!list.length){
+    box.innerHTML = emptyHTML('暂无考试记录', '已认领的考试会显示在这里');
+    if(noteId) $(noteId).textContent = '';
+    return;
+  }
+  if(noteId) $(noteId).textContent = note || '';
+  var head = '<thead><tr><th>考试名称</th><th style="width:84px">类型</th>' +
+             '<th style="width:110px">时间</th><th style="width:74px;text-align:center">等第</th>' +
+             '<th style="width:82px;text-align:right">总分</th><th style="width:34px"></th></tr></thead>';
+  var rows = list.map(function(e){
+    return '<tbody>' +
+      '<tr data-guid="' + esc(e.guid) + '">' +
+      '<td><div class="cell-name"><span class="ex-dot" style="--dc:' + typeColor(e.type) + '"></span>' + esc(e.name) + '</div></td>' +
+      '<td><span class="tag ' + typeTone(e.type) + '">' + esc(e.type) + '</span></td>' +
+      '<td class="dim">' + esc(e.time) + '</td>' +
+      '<td style="text-align:center">' + (gradeBadge(e.grade) || '<span style="color:var(--ink4)">—</span>') + '</td>' +
+      '<td class="num" style="text-align:right">' + (e.score_num > 0 ? fmt(e.score_num) : '—') + '</td>' +
+      '<td class="go">›</td>' +
+      '</tr></tbody>';
+  }).join('');
+  box.innerHTML = '<table>' + head + rows + '</table>';
+  box.querySelectorAll('tr[data-guid]').forEach(function(tr){
+    tr.onclick = function(){
+      location.href = 'exam.html?guid=' + encodeURIComponent(tr.getAttribute('data-guid'));
+    };
+  });
+}
+
+/* ---------- 未认领考试 / 认领 ---------- */
+function loadUnclaimed(){
+  unclaimedLoaded = true;
+  if(!me || me.mode !== 'qt'){
+    $('unclaimedPanel').style.display = 'none';
+    return;
+  }
+  $('unclaimedPanel').style.display = '';
+  $('unclaimed').innerHTML = '<div style="padding:16px"><div class="skeleton" style="width:50%"></div></div>';
+  api('unclaimed').then(function(res){
+    if(!res) return;
+    if(!res.ok){
+      $('unclaimed').innerHTML = '<div class="empty" style="padding:26px 16px">' + esc(res.msg || '加载失败') + '</div>';
+      $('unclaimedNote').textContent = '';
+      return;
+    }
+    var items = res.items || [];
+    $('unclaimedNote').textContent = items.length ? '共 ' + items.length + ' 场待认领' : '';
+    if(!items.length){
+      $('unclaimed').innerHTML = emptyHTML('没有待认领的考试', '老师发布新考试后会出现在这里');
+      return;
+    }
+    $('unclaimed').innerHTML = '<table><thead><tr>' +
+      '<th>考试名称</th><th style="width:120px">时间</th>' +
+      '<th style="width:215px">选择学号</th><th style="width:96px"></th></tr></thead>' +
+      items.map(function(it, i){
+        var opts = (it.candidates || []).map(function(c){
+          return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+        }).join('');
+        if(!opts) opts = '<option value="">（无可选项）</option>';
+        return '<tr style="cursor:default"><td>' + esc(it.name) +
+          (it.school_name ? '<span class="tag" style="margin-left:8px">' + esc(it.school_name) + '</span>' : '') +
+          '</td><td class="dim">' + esc(it.time) + '</td>' +
+          '<td><select id="uc-' + i + '" class="sm">' + opts + '</select></td>' +
+          '<td style="text-align:right"><button class="btn ghost sm" ' +
+          'data-guid="' + esc(it.guid) + '" data-idx="' + i + '">认领</button></td></tr>';
+      }).join('') + '</table>';
+    $('unclaimed').querySelectorAll('button[data-guid]').forEach(function(b){
+      b.onclick = function(){ claimExam(b); };
+    });
+  });
+}
+
+function claimExam(btn){
+  var guid = btn.getAttribute('data-guid');
+  var sel = $('uc-' + btn.getAttribute('data-idx'));
+  var code = sel ? sel.value : '';
+  if(!code){ alert('请先选择学号'); return; }
+  btn.disabled = true; btn.textContent = '认领中…';
+  api('claim', {method:'POST', body:{exam_guid: guid, student_code: code}}).then(function(res){
+    if(!res) return;
+    if(!res.ok){
+      alert('认领失败：' + (res.msg || '未知错误'));
+      btn.disabled = false; btn.textContent = '认领';
+      return;
+    }
+    loadUnclaimed();
+    loadExams();
+  });
+}
+
+/* ---------- 设置 ---------- */
+function renderAccounts(list){
+  var box = $('acctList');
+  if(!list || !list.length){
+    box.innerHTML = emptyHTML('还没有绑定任何查分账号', '在下方绑定七天学堂账号后即可查询成绩');
+    $('acctListNote').textContent = '';
+    return;
+  }
+  $('acctListNote').textContent = '共 ' + list.length + ' 个，可随时切换或删除';
+  box.innerHTML = '<table><thead><tr>' +
+    '<th style="width:132px">平台</th><th>账号 / 姓名</th>' +
+    '<th style="width:136px">学校</th><th style="width:164px"></th></tr></thead>' +
+    list.map(function(a){
+      var who = esc(a.account || '—') + (a.name ? '<span style="color:var(--ink3)"> · ' + esc(a.name) + '</span>' : '');
+      var actions = a.current
+        ? '<span class="tag blue" style="margin-right:8px">当前使用</span>'
+        : '<button class="btn ghost sm" data-switch="' + esc(a.id) + '" data-label="' + esc((a.label || '') + ' · ' + (a.account || '')) + '">切换</button> ';
+      actions += '<button class="btn ghost sm" data-delete="' + esc(a.id) + '" data-label="' + esc((a.account || a.name || a.label || '该账号')) + '" data-current="' + (a.current ? '1' : '0') + '">删除</button>';
+      return '<tr style="cursor:default"><td>' + esc(a.label || a.mode) + '</td><td>' + who + '</td>' +
+             '<td class="dim">' + esc(a.school || '—') + '</td>' +
+             '<td style="text-align:right">' + actions + '</td></tr>';
+    }).join('') + '</table>';
+  box.querySelectorAll('button[data-switch]').forEach(function(b){
+    b.onclick = function(){ switchAccount(b.getAttribute('data-switch'), b); };
+  });
+  box.querySelectorAll('button[data-delete]').forEach(function(b){
+    b.onclick = function(){ deleteAccount(b.getAttribute('data-delete'), b.getAttribute('data-label'), b.getAttribute('data-current') === '1'); };
+  });
+}
+
+function switchAccount(id, btn){
+  btn.disabled = true; btn.textContent = '切换中…';
+  api('switch', {method:'POST', body:{id: id}}).then(function(res){
+    if(!res) return;
+    var box = $('acctMsg');
+    if(!res.ok){
+      box.className = 'msg err'; box.textContent = res.msg || '切换失败';
+      loadSettings(); return;
+    }
+    box.className = 'msg';
+    box.textContent = '已切换到 ' + (res.label || '') + (res.account ? ' · ' + res.account : '');
+    me.bound = true; me.mode = res.mode;
+    loadSettings();
+    loadExams();
+    loadUnclaimed();
+  });
+}
+
+function deleteAccount(id, label, isCurrent){
+  var tip = isCurrent
+    ? '删除当前账号「' + label + '」后，服务器上保存的该账号与加密密码会被清除；若还有其它已保存账号会自动切换过去。确定继续？'
+    : '删除账号「' + label + '」后，服务器上保存的该账号与加密密码会被清除。确定继续？';
+  if(!confirm(tip)) return;
+  api('unbind', {method:'POST', body:{id: id}}).then(function(res){
+    if(!res) return;
+    var box = $('acctMsg');
+    box.className = res.ok ? 'msg' : 'msg err';
+    box.textContent = res.ok ? '已删除该账号' : (res.msg || '操作失败');
+    if(res.ok){
+      me.bound = !!res.mode; me.mode = res.mode || '';
+      loadSettings();
+      loadExams();
+      loadUnclaimed();
+    }
+  });
+}
+
+function loadSettings(){
+  settingsLoaded = true;
+  api('profile').then(function(res){
+    if(!res) return;
+    if(res.guest){
+      $('bindPanel').style.display = 'none';
+      $('acctListNote').textContent = '凭据保存在本机浏览器';
+      $('acctList').innerHTML = '<table><thead><tr>' +
+        '<th style="width:132px">平台</th><th>账号 / 姓名</th>' +
+        '<th style="width:136px">学校</th><th style="width:164px"></th></tr></thead><tbody>' +
+        '<tr style="cursor:default"><td>七天学堂</td><td>' + esc(res.account || '—') +
+        (res.name ? '<span style="color:var(--ink3)"> · ' + esc(res.name) + '</span>' : '') + '</td>' +
+        '<td class="dim">' + esc(res.school || '—') + '</td>' +
+        '<td style="text-align:right"><span class="tag blue">当前使用</span></td></tr></tbody></table>' +
+        '<div style="padding:12px 16px;border-top:1px solid var(--line-soft);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">' +
+        '<button class="btn ghost sm" id="btnGuestChange">更换账号</button>' +
+        '<button class="btn danger sm" id="btnGuestExit">清除本地凭据并退出</button></div>';
+      $('btnGuestChange').onclick = guestChangeAccount;
+      $('btnGuestExit').onclick = function(){
+        clearGuestCred();
+        location.reload();
+      };
+      $('bindInfo').innerHTML =
+        '<dt>登录方式</dt><dd><span class="tag blue">访客模式</span></dd>' +
+        '<dt>账号</dt><dd>' + esc(res.account || '—') + '</dd>' +
+        '<dt>姓名</dt><dd>' + esc(res.name || '—') + '</dd>' +
+        '<dt>学校</dt><dd>' + esc(res.school || '—') + '</dd>' +
+        '<dt>年级</dt><dd>' + esc(res.grade || '—') + '</dd>' +
+        '<dt>凭据保存</dt><dd>仅保存在本机浏览器（localStorage），服务器不保存</dd>';
+      $('btnUnbind').style.display = 'none';
+      return;
+    }
+    $('bindPanel').style.display = '';
+    renderAccounts(res.accounts);
+    var rows;
+    if(res.bound){
+      rows = '<dt>绑定状态</dt><dd><span class="tag green">已绑定</span> ' + esc(res.mode_label) + '</dd>' +
+             '<dt>账号</dt><dd>' + esc(res.account) + '</dd>' +
+             '<dt>姓名</dt><dd>' + esc(res.name || '—') + '</dd>' +
+             '<dt>学校</dt><dd>' + esc(res.school || '—') + '</dd>' +
+             '<dt>年级</dt><dd>' + esc(res.grade || '—') + '</dd>' +
+             (res.bound_at ? '<dt>绑定时间</dt><dd>' + esc(String(res.bound_at).slice(0,19).replace('T',' ')) + '</dd>' : '');
+      $('btnUnbind').style.display = '';
+    }else{
+      rows = '<dt>绑定状态</dt><dd>未绑定</dd>';
+      $('btnUnbind').style.display = 'none';
+    }
+    $('bindInfo').innerHTML = rows;
+  });
+}
+
+function guestChangeAccount(){
+  clearGuestCred();
+  me = null; exams = [];
+  settingsLoaded = false; unclaimedLoaded = false;
+  $('bindMsg').className = 'msg'; $('bindMsg').textContent = ''; $('acctMsg').className = 'msg'; $('acctMsg').textContent = ''; $('unbindMsg').className = 'msg'; $('unbindMsg').textContent = '';
+  $('gAccount').value = ''; $('gPassword').value = '';
+  $('gate').style.display = 'flex';
+  $('app').className = 'app';
+  var b = $('gateBtn');
+  b.textContent = '使用 SIBH ID 登录'; b.disabled = false;
+  b.onclick = function(){ goLogin(); };
+  guestBoxOpen(true, '');
+}
+
+function bind(){
+  var acc = $('fAccount').value.trim(), pw = $('fPassword').value.trim();
+  var box = $('bindMsg');
+  box.className = 'msg'; box.textContent = '';
+  if(!acc || !pw){ box.className = 'msg err'; box.textContent = '请填写账号和密码'; return; }
+  var btn = $('btnBind');
+  btn.disabled = true; btn.textContent = '正在验证…';
+  api('bind', {method:'POST', body:{platform:'4', account:acc, password:pw}})
+    .then(function(res){
+      btn.disabled = false; btn.textContent = '绑定并验证';
+      if(!res) return;
+      if(!res.ok){ box.className = 'msg err'; box.textContent = res.msg || '绑定失败'; return; }
+      box.className = 'msg';
+      box.textContent = '绑定成功：' + (res.name || '') + (res.school ? ' · ' + res.school : '');
+      $('fPassword').value = '';
+      me.bound = true;
+      me.mode = 'qt';
+      loadSettings();
+      loadExams();
+      loadUnclaimed();
+    });
+}
+
+function unbind(){
+  if(!confirm('删除当前账号后，服务器上保存的该账号与加密密码将被清除；若还有其它已保存账号会自动切换过去。确定继续？')) return;
+  api('unbind', {method:'POST', body:{}}).then(function(res){
+    if(!res) return;
+    var box = $('unbindMsg');
+    box.className = res.ok ? 'msg' : 'msg err';
+    if(res.ok){
+      box.textContent = res.mode ? '已删除当前账号，并自动切换到其它已保存账号' : '已解除绑定';
+      me.bound = !!res.mode; me.mode = res.mode || '';
+    }else{
+      box.textContent = res.msg || '操作失败';
+    }
+    loadSettings();
+    loadExams();
+    loadUnclaimed();
+  });
+}
+
+function go(page){
+  curPage = page;
+  ['overview','exams','settings'].forEach(function(p){
+    $('page-' + p).style.display = (p === page) ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(function(n){
+    n.classList.toggle('active', n.getAttribute('data-page') === page);
+  });
+  try{ history.replaceState({}, '', '#' + page); }catch(e){}
+  window.scrollTo(0, 0);
+  if(page === 'settings' && me && !settingsLoaded) loadSettings();
+  if(page === 'exams' && me && !unclaimedLoaded) loadUnclaimed();
+}
+
+document.querySelectorAll('.nav-item').forEach(function(n){
+  n.onclick = function(e){ e.preventDefault(); go(n.getAttribute('data-page')); };
+});
+window.addEventListener('hashchange', function(){
+  var h = (location.hash || '').replace('#', '');
+  if((h === 'overview' || h === 'exams' || h === 'settings') && h !== curPage) go(h);
+});
+function resetLogoutLabel(b){
+  b.disabled = false;
+  b.innerHTML = '<span class="lo-full">退出登录</span><span class="lo-short">退出</span>';
+}
+function logout(){
+  var b = $('btnLogout');
+  if(b.disabled) return;
+  if(me && me.guest){
+    // 访客模式：清除本机浏览器保存的凭据即可退出
+    clearGuestCred();
+    me = null; exams = [];
+    settingsLoaded = false; unclaimedLoaded = false;
+    history.replaceState({}, '', location.pathname);
+    go('overview');
+    ['ovMsg','exMsg','bindMsg','acctMsg','unbindMsg'].forEach(function(id){
+      $(id).className = 'msg'; $(id).textContent = '';
+    });
+    ['stats','chart','all','unclaimed','acctList'].forEach(function(id){ $(id).innerHTML = ''; });
+    $('ovDesc').textContent = '';
+    $('bindInfo').innerHTML = '<dt>状态</dt><dd>加载中…</dd>';
+    $('acctInfo').innerHTML = '';
+    $('unclaimedPanel').style.display = 'none';
+    $('bindPanel').style.display = '';
+    showGate('已退出访客模式');
+    return;
+  }
+  b.disabled = true; b.textContent = '正在退出…';
+  api('auth/logout', {method:'POST'}).then(function(){
+    // 退出后回到本站登录页，不自动跳转单点登录地址
+    me = null; exams = [];
+    settingsLoaded = false; unclaimedLoaded = false;
+    history.replaceState({}, '', location.pathname);
+    go('overview');
+    ['ovMsg','exMsg','bindMsg','acctMsg','unbindMsg'].forEach(function(id){
+      $(id).className = 'msg'; $(id).textContent = '';
+    });
+    ['stats','chart','all','unclaimed','acctList'].forEach(function(id){ $(id).innerHTML = ''; });
+    $('ovDesc').textContent = '';
+    $('bindInfo').innerHTML = '<dt>状态</dt><dd>加载中…</dd>';
+    $('acctInfo').innerHTML = '';
+    $('unclaimedPanel').style.display = 'none';
+    $('bindPanel').style.display = '';
+    resetLogoutLabel(b);
+    showGate('已退出登录 · 使用 SIBH ID 登录');
+  }, function(){
+    resetLogoutLabel(b);
+    alert('退出失败，请稍后重试');
+  });
+}
+
+$('btnBind').onclick = bind;
+$('btnUnbind').onclick = unbind;
+$('btnLogout').onclick = logout;
+$('gateGuestToggle').onclick = function(){
+  guestBoxOpen($('guestBox').style.display === 'none');
+};
+$('guestBtn').onclick = guestLoginSubmit;
+$('gPassword').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); guestLoginSubmit(); }
+});
+$('gAccount').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); $('gPassword').focus(); }
+});
+
+boot();
+</script>
+</body>
+</html>
