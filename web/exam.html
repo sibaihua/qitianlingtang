@@ -198,6 +198,7 @@
 /* ---------- 分享报告 ---------- */
 .share-btn{height:30px;padding:0 12px;border:1px solid var(--primary-line);background:var(--primary-soft);color:var(--primary-dark);border-radius:8px;font-size:13px;font-weight:500;transition:background .12s,border-color .12s;white-space:nowrap}
 .share-btn:hover{background:#dfe8ff;border-color:var(--primary)}
+.share-btn:disabled{opacity:.5;pointer-events:none}
 
 .share-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:16px;padding:10px 16px;border:1px solid var(--primary-line);background:var(--primary-soft);border-radius:12px;font-size:12.5px;color:#34478f;line-height:1.6}
 .share-banner b{font-size:13px;font-weight:700;color:var(--primary-dark)}
@@ -291,7 +292,7 @@
     <span class="crumb-cur" id="crumbExam">考试详情</span>
   </nav>
   <div class="top-right">
-    <button class="share-btn" id="btnShare" type="button" style="display:none">分享报告</button>
+    <button class="share-btn" id="btnShare" type="button" disabled>分享报告</button>
     <span id="whoName"></span>
     <button class="logout" id="btnLogout">退出</button>
   </div>
@@ -665,7 +666,9 @@ function renderAll(d){
     $('btnShare').style.display = 'none';
   }else{
     if($('crumbExam')) $('crumbExam').textContent = exam.name || '考试详情';
+    // 按钮在进入页面时就展示，详情加载完成后才可点击。
     $('btnShare').style.display = '';
+    $('btnShare').disabled = false;
   }
   if(!pageMeta.student) pageMeta.student = d.student || '';
 
