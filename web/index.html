@@ -20,7 +20,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261231e">
+<link rel="stylesheet" href="theme.css?v=20261231f">
 <style>
 /* ---------- 布局 ---------- */
 .app{display:none;min-height:100vh}
@@ -276,6 +276,10 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
         <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="9" width="4" height="11" rx="1.2"/><rect x="16" y="4" width="4" height="16" rx="1.2"/></svg>
         成长轨迹
       </a>
+      <a class="nav-item" data-page="progress" href="#progress">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>
+        阅卷进度
+      </a>
       <a class="nav-item" data-page="settings" href="#settings">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.7 1.7 0 008 19.4a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H2a2 2 0 110-4h.1A1.7 1.7 0 004.6 8a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V2a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H22a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
         设置
@@ -342,6 +346,15 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
       </div>
       <div id="growthMsg" class="msg"></div>
       <div id="growthBody"></div>
+    </section>
+
+    <section id="page-progress" style="display:none">
+      <div class="page-head">
+        <h1 class="page-title">阅卷进度</h1>
+        <p class="page-desc" id="progDesc">七天学堂各科阅卷完成度 · 数据来自公开进度页 p.nekoark.com，约每 10 分钟更新</p>
+      </div>
+      <div id="progMsg" class="msg"></div>
+      <div id="progBody"></div>
     </section>
 
     <section id="page-exams" style="display:none">
@@ -464,6 +477,9 @@ var me = null, exams = [], curPage = 'overview';
 var settingsLoaded = false, unclaimedLoaded = false, growthLoaded = false;
 var growthData = null, growthCur = '';
 var GROWTH_DESC = '按单科查看历次考试的等第变化 · 纵轴为等第，A 最高';
+var progressLoaded = false, progressData = null, progressExam = 0, progressRange = '24h', progressTimer = null;
+var PROG_RANGES = [['6h','6 小时',6*3600e3],['24h','24 小时',24*3600e3],['3d','3 天',3*86400e3],['all','全部',0]];
+var PROG_COLORS = ['#3b5bdb','#0c9ea8','#d9820b','#7048e8','#e8590c','#0ca678'];
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
@@ -740,7 +756,7 @@ function afterLogin(res){
         '<dt>邮箱</dt><dd>' + esc(r.email || '—') + '</dd>';
     }
     var h = (location.hash || '').replace('#','');
-    if(h === 'exams' || h === 'settings' || h === 'growth') go(h);
+    if(h === 'exams' || h === 'settings' || h === 'growth' || h === 'progress') go(h);
     // 首屏只加载成绩总览需要的数据，设置与未认领考试在进入对应页面时再懒加载。
     loadExams();
   });
@@ -1386,9 +1402,345 @@ function unbind(){
   });
 }
 
+/* ---------- 阅卷进度 ---------- */
+function progPad2(n){ return (n < 10 ? '0' : '') + n; }
+function parseProgTime(s){
+  var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if(!m) return NaN;
+  return Date.UTC(+m[1], +m[2]-1, +m[3], +m[4]-8, +m[5], +(m[6] || 0));
+}
+function fmtProgTime(ms, withDate){
+  var d = new Date(ms + 8 * 3600e3);
+  var hm = progPad2(d.getUTCHours()) + ':' + progPad2(d.getUTCMinutes());
+  if(!withDate) return hm;
+  return progPad2(d.getUTCMonth() + 1) + '-' + progPad2(d.getUTCDate()) + ' ' + hm;
+}
+function fmtProgShort(s){
+  var ms = parseProgTime(s);
+  return isFinite(ms) ? fmtProgTime(ms, true) : (s || '—');
+}
+function fmtProgPct(p){
+  if(typeof p !== 'number' || !isFinite(p)) return '—';
+  return String(Math.round(p * 100) / 100);
+}
+function normProgress(res){
+  var list = (res && res.exams) || [];
+  var exams = [];
+  list.forEach(function(e){
+    if(!e) return;
+    var id = Number(e.exam_id);
+    var subs = [];
+    (e.subjects || []).forEach(function(s){
+      if(!s) return;
+      var p = (typeof s.progress === 'number' && isFinite(s.progress)) ? Math.max(0, Math.min(100, s.progress)) : null;
+      subs.push({name: String(s.subject || '未知科目'), progress: p});
+    });
+    var hist = [];
+    (e.history || []).forEach(function(h){
+      if(!h) return;
+      var t = parseProgTime(h.time);
+      if(!isFinite(t)) return;
+      hist.push({t: t, time: String(h.time || ''), subjects: h.subjects || {}});
+    });
+    hist.sort(function(a, b){ return a.t - b.t; });
+    exams.push({
+      id: isFinite(id) ? id : 0,
+      name: String(e.display_name || ('考试 #' + (e.exam_id == null ? '' : e.exam_id))),
+      status: String(e.status || ''),
+      updatedAt: String(e.updated_at || ''),
+      project: String(e.source_project_id || ''),
+      subjects: subs,
+      history: hist
+    });
+  });
+  exams.sort(function(a, b){ return b.id - a.id; });
+  return {
+    generatedAt: String((res && res.generated_at) || ''),
+    refresh: Math.max(60, Number((res && res.refresh_interval_seconds) || 600)),
+    stale: !!(res && res.stale),
+    exams: exams
+  };
+}
+function clearProgressTimer(){
+  if(progressTimer){ clearTimeout(progressTimer); progressTimer = null; }
+}
+function scheduleProgressRefresh(){
+  clearProgressTimer();
+  if(curPage !== 'progress' || !progressData) return;
+  var sec = Math.max(60, progressData.refresh || 600);
+  progressTimer = setTimeout(function(){
+    if(curPage === 'progress') loadProgress(false);
+  }, sec * 1000);
+}
+function loadProgress(refreshUpstream){
+  progressLoaded = true;
+  var msg = $('progMsg'); msg.className = 'msg'; msg.textContent = '';
+  var body = $('progBody');
+  if(!progressData){
+    body.innerHTML = '<div class="panel"><div class="panel-body">' +
+      '<div class="detail-load" style="margin-bottom:14px">正在获取阅卷进度…</div>' +
+      '<div class="skeleton" style="width:40%"></div>' +
+      '<div class="skeleton" style="width:84%"></div>' +
+      '<div class="skeleton" style="width:66%"></div></div></div>';
+  }
+  var btn = $('progRefresh');
+  if(btn){ btn.disabled = true; btn.textContent = '刷新中…'; }
+  api('marking-progress' + (refreshUpstream ? '?refresh=1' : '')).then(function(res){
+    if(!res) return;
+    if(res.ok === false){
+      if(!progressData){ progressLoaded = false; body.innerHTML = ''; }
+      msg.className = 'msg err';
+      msg.textContent = res.msg || '阅卷进度加载失败，请稍后重试';
+      if(btn){ btn.disabled = false; btn.textContent = '刷新'; }
+      return;
+    }
+    progressData = normProgress(res);
+    if(progressData.exams.length && !progressData.exams.some(function(e){ return e.id === progressExam; })){
+      progressExam = progressData.exams[0].id;
+    }
+    renderProgress();
+    scheduleProgressRefresh();
+  }, function(){
+    if(!progressData){ progressLoaded = false; body.innerHTML = ''; }
+    msg.className = 'msg err';
+    msg.textContent = '网络异常，请稍后重试';
+    if(btn){ btn.disabled = false; btn.textContent = '刷新'; }
+  });
+}
+function renderProgress(){
+  var data = progressData, body = $('progBody');
+  if(!data || !body) return;
+  var exams = data.exams, desc = $('progDesc');
+  if(!exams.length){
+    desc.textContent = '暂无阅卷进度数据';
+    body.innerHTML = emptyHTML('暂无阅卷进度', '公开进度页暂未发布任何考试的阅卷数据，稍后再来看看');
+    return;
+  }
+  var exam = exams[0];
+  exams.forEach(function(e){ if(e.id === progressExam) exam = e; });
+  progressExam = exam.id;
+  desc.textContent = '共 ' + exams.length + ' 场考试 · 数据生成于 ' +
+    (data.generatedAt ? fmtProgShort(data.generatedAt) : '未知') +
+    (data.stale ? '（展示的是缓存数据）' : '') + ' · 来源 p.nekoark.com';
+
+  var colorMap = {}, colorIdx = 0;
+  function progColor(name){
+    if(!(name in colorMap)){ colorMap[name] = PROG_COLORS[colorIdx % PROG_COLORS.length]; colorIdx++; }
+    return colorMap[name];
+  }
+
+  var tabs = exams.map(function(e){
+    var active = e.id === exam.id;
+    return '<button type="button" class="prog-exam' + (active ? ' active' : '') + '" data-exam="' + e.id +
+      '" role="tab" aria-selected="' + (active ? 'true' : 'false') + '">' +
+      '<span class="prog-exam-dot"></span>' + esc(e.name) + '</button>';
+  }).join('');
+
+  var subs = exam.subjects || [];
+  var known = subs.filter(function(s){ return s.progress !== null; });
+  var done = known.filter(function(s){ return s.progress >= 100; }).length;
+  var avg = known.length ? known.reduce(function(a, s){ return a + s.progress; }, 0) / known.length : null;
+  var lastSample = exam.history.length ? exam.history[exam.history.length - 1].time : '';
+  var statusText = exam.status === 'marking' ? '阅卷中' : (exam.status || '—');
+
+  function prevVal(name, cur){
+    var h = exam.history;
+    for(var i = h.length - 1; i >= 0; i--){
+      var v = h[i].subjects ? h[i].subjects[name] : undefined;
+      if(typeof v === 'number' && isFinite(v) && Math.abs(v - cur) >= 0.005) return v;
+    }
+    return null;
+  }
+
+  var subjHTML = subs.map(function(s){
+    var col = progColor(s.name);
+    var p = s.progress;
+    var tag = p === null ? '<span class="tag off">暂无</span>'
+      : (p >= 100 ? '<span class="tag blue">已阅完</span>' : '<span class="tag amber">阅卷中</span>');
+    var pv = p === null ? null : prevVal(s.name, p);
+    var delta = pv !== null ? '<span class="prog-subj-sub">上次 ' + fmtProgPct(pv) + '%</span>' : '';
+    return '<div class="prog-subj">' +
+      '<div class="prog-subj-top"><span class="prog-dot" style="background:' + col + '"></span>' +
+        '<span class="prog-subj-name">' + esc(s.name) + '</span>' + delta + tag +
+        '<span class="prog-subj-val">' + (p === null ? '—' : fmtProgPct(p) + '%') + '</span></div>' +
+      '<div class="prog-bar"><i style="width:' + (p === null ? 0 : p) + '%;background:' + col + '"></i></div>' +
+    '</div>';
+  }).join('');
+
+  var ranges = PROG_RANGES.map(function(r){
+    return '<button type="button" data-range="' + r[0] + '" class="' + (progressRange === r[0] ? 'active' : '') + '">' + r[1] + '</button>';
+  }).join('');
+
+  var statHTML = '<div class="prog-stats">' +
+    '<div class="prog-stat"><div class="k">整体进度</div><div class="v">' +
+      (avg === null ? '—' : fmtProgPct(avg) + '%') + '</div><div class="x">' + known.length + ' 个科目有数据</div></div>' +
+    '<div class="prog-stat"><div class="k">已完成科目</div><div class="v">' + done + ' / ' + subs.length +
+      '</div><div class="x">进度达到 100%</div></div>' +
+    '<div class="prog-stat"><div class="k">最近采样</div><div class="v sm">' +
+      esc(lastSample ? fmtProgShort(lastSample) : '—') + '</div><div class="x">历史共 ' + exam.history.length + ' 个采样点</div></div>' +
+    '<div class="prog-stat"><div class="k">最后更新</div><div class="v sm">' +
+      esc(exam.updatedAt ? fmtProgShort(exam.updatedAt) : '—') + '</div><div class="x">' + esc(statusText) +
+      ' · 数据可能有延迟</div></div>' +
+    '</div>';
+
+  body.innerHTML = '<div class="prog-toolbar" role="tablist" aria-label="选择考试">' + tabs + '</div>' +
+    '<div class="prog-meta"><span>' + esc(statusText) + (exam.project ? ' · 项目 ' + esc(exam.project) : '') +
+      ' · 数据仅供参考，可能有延迟</span>' +
+      '<button type="button" class="prog-refresh" id="progRefresh">刷新</button></div>' +
+    statHTML +
+    '<div class="prog-grid">' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">各科进度</span>' +
+        '<span class="panel-note">' + esc(exam.name) + '</span></div>' +
+        '<div class="panel-body">' + (subjHTML ? '<div class="prog-subjects">' + subjHTML + '</div>'
+          : '<div class="empty" style="padding:26px 0"><b>暂无科目进度</b>本场考试还没有发布各科进度</div>') + '</div></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">进度趋势</span>' +
+        '<span class="prog-range" id="progRange" role="tablist" aria-label="时间范围">' + ranges + '</span></div>' +
+        '<div class="panel-body"><div class="chart-wrap" id="progChart"></div>' +
+        '<div class="prog-legend" id="progLegend"></div>' +
+        '<div class="prog-chart-note" id="progChartNote"></div></div></div>' +
+    '</div>';
+
+  body.querySelectorAll('.prog-exam').forEach(function(b){
+    b.onclick = function(){
+      var id = Number(b.getAttribute('data-exam'));
+      if(id === progressExam) return;
+      progressExam = id;
+      renderProgress();
+    };
+  });
+  var rb = $('progRefresh');
+  if(rb) rb.onclick = function(){ loadProgress(true); };
+  $('progRange').querySelectorAll('button').forEach(function(b){
+    b.onclick = function(){
+      var r = b.getAttribute('data-range');
+      if(r === progressRange) return;
+      progressRange = r;
+      renderProgress();
+    };
+  });
+  renderProgressChart(exam, progColor);
+}
+function renderProgressChart(exam, colorFor){
+  var box = $('progChart'), legend = $('progLegend'), note = $('progChartNote');
+  if(!box) return;
+  var all = exam.history || [];
+  var range = PROG_RANGES.filter(function(r){ return r[0] === progressRange; })[0] || PROG_RANGES[1];
+  var pts = all;
+  if(range[2] > 0 && all.length){
+    var ref = all[all.length - 1].t;
+    pts = all.filter(function(h){ return h.t >= ref - range[2]; });
+  }
+  if(!pts.length){
+    box.innerHTML = '<div class="empty" style="padding:36px 0">' + EMPTY_ART +
+      '<b>暂无历史采样</b>该考试还没有可绘制的进度趋势</div>';
+    if(legend) legend.innerHTML = '';
+    if(note) note.textContent = '';
+    return;
+  }
+  var names = [];
+  pts.forEach(function(h){
+    Object.keys(h.subjects || {}).forEach(function(n){
+      if(names.indexOf(n) < 0 && typeof h.subjects[n] === 'number' && isFinite(h.subjects[n])) names.push(n);
+    });
+  });
+  // 按当前快照里的科目顺序排列，减少颜色跳变。
+  var order = {};
+  (exam.subjects || []).forEach(function(s, i){ order[s.name] = i; });
+  names.sort(function(a, b){
+    var ia = order.hasOwnProperty(a) ? order[a] : 999, ib = order.hasOwnProperty(b) ? order[b] : 999;
+    return ia - ib;
+  });
+
+  var series = names.map(function(n){
+    var arr = [];
+    pts.forEach(function(h){
+      var v = h.subjects ? h.subjects[n] : undefined;
+      if(typeof v === 'number' && isFinite(v)) arr.push({t: h.t, v: Math.max(0, Math.min(100, v))});
+    });
+    return {name: n, color: colorFor(n), points: arr};
+  }).filter(function(s){ return s.points.length; });
+
+  if(!series.length){
+    box.innerHTML = '<div class="empty" style="padding:36px 0">' + EMPTY_ART +
+      '<b>暂无历史采样</b>所选时间范围内没有可绘制的进度数据</div>';
+    if(legend) legend.innerHTML = '';
+    if(note) note.textContent = '';
+    return;
+  }
+
+  var minV = 100, maxV = 0;
+  series.forEach(function(s){
+    s.points.forEach(function(p){ if(p.v < minV) minV = p.v; if(p.v > maxV) maxV = p.v; });
+  });
+  var yMin = Math.max(0, Math.floor(minV / 10) * 10 - 10);
+  if(yMin >= minV) yMin = Math.max(0, minV - 5);
+  var yMax = Math.min(100, Math.ceil(Math.max(maxV, yMin + 10) / 10) * 10);
+  if(yMax <= maxV) yMax = Math.min(100, maxV + 5);
+  if(yMax - yMin < 10){ yMax = Math.min(100, yMin + 10); yMin = Math.max(0, yMax - 10); }
+
+  var t0 = Infinity, t1 = -Infinity;
+  pts.forEach(function(h){ if(h.t < t0) t0 = h.t; if(h.t > t1) t1 = h.t; });
+  var span = t1 - t0;
+
+  var W = 900, H = 300, padL = 46, padR = 20, padT = 16, padB = 36;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  var X = function(t){ return span <= 0 ? (padL + iw / 2) : (padL + iw * (t - t0) / span); };
+  var Y = function(v){ return padT + ih * (1 - (v - yMin) / (yMax - yMin)); };
+
+  var g = '';
+  var steps = 4;
+  for(var i = 0; i <= steps; i++){
+    var v = yMin + (yMax - yMin) * i / steps;
+    var yy = Y(v);
+    g += '<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) +
+      '" stroke="#e9eef7" stroke-width="1"/>' +
+      '<text x="' + (padL - 8) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="11.5" fill="#7f8ba6">' +
+      fmtProgPct(v) + '%</text>';
+  }
+  var withDate = span > 24 * 3600e3;
+  var xTicks = Math.min(5, Math.max(2, pts.length));
+  for(var k = 0; k < xTicks; k++){
+    var tt = span <= 0 ? t0 : t0 + span * k / (xTicks - 1);
+    var xx = X(tt);
+    var anchor = k === 0 ? 'start' : (k === xTicks - 1 ? 'end' : 'middle');
+    g += '<text x="' + xx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="' + anchor +
+      '" font-size="11.5" fill="#7f8ba6">' + fmtProgTime(tt, withDate) + '</text>';
+  }
+
+  var lines = '';
+  series.forEach(function(s){
+    var d = '', pen = false;
+    s.points.forEach(function(p){
+      if(p.t < t0 - 1){ return; }
+      var cmd = pen ? 'L' : 'M';
+      d += cmd + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1) + ' ';
+      pen = true;
+    });
+    if(!d) return;
+    lines += '<path d="' + d.trim() + '" fill="none" stroke="' + s.color + '" stroke-width="2.2" ' +
+      'stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="' + (s.points.length > 1 ? '0' : '4 4') + '"/>';
+    var last = s.points[s.points.length - 1];
+    lines += '<circle cx="' + X(last.t).toFixed(1) + '" cy="' + Y(last.v).toFixed(1) + '" r="3.4" fill="#fff" stroke="' + s.color + '" stroke-width="2.2"/>';
+  });
+
+  box.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="各科阅卷进度趋势">' +
+    g + lines + '</svg>';
+
+  if(legend){
+    legend.innerHTML = series.map(function(s){
+      var snap = null;
+      (exam.subjects || []).forEach(function(x){ if(x.name === s.name && x.progress !== null) snap = x.progress; });
+      var last = s.points[s.points.length - 1];
+      return '<span><i style="background:' + s.color + '"></i>' + esc(s.name) +
+        ' <b>' + fmtProgPct(snap === null ? last.v : snap) + '%</b></span>';
+    }).join('');
+  }
+  if(note) note.textContent = '共 ' + pts.length + ' 个采样点 · 时间范围 ' + range[1] + ' · 百分比按北京时间（Asia/Shanghai）统计';
+}
+
 function go(page){
   curPage = page;
-  ['overview','exams','growth','settings'].forEach(function(p){
+  ['overview','exams','growth','progress','settings'].forEach(function(p){
     $('page-' + p).style.display = (p === page) ? '' : 'none';
   });
   document.querySelectorAll('.nav-item').forEach(function(n){
@@ -1399,6 +1751,7 @@ function go(page){
   if(page === 'settings' && me && !settingsLoaded) loadSettings();
   if(page === 'exams' && me && !unclaimedLoaded) loadUnclaimed();
   if(page === 'growth' && me && !growthLoaded) loadGrowth();
+  if(page === 'progress') loadProgress(false); else clearProgressTimer();
 }
 
 document.querySelectorAll('.nav-item').forEach(function(n){
@@ -1406,7 +1759,7 @@ document.querySelectorAll('.nav-item').forEach(function(n){
 });
 window.addEventListener('hashchange', function(){
   var h = (location.hash || '').replace('#', '');
-  if((h === 'overview' || h === 'exams' || h === 'settings' || h === 'growth') && h !== curPage) go(h);
+  if((h === 'overview' || h === 'exams' || h === 'settings' || h === 'growth' || h === 'progress') && h !== curPage) go(h);
 });
 function resetLogoutLabel(b){
   b.disabled = false;
