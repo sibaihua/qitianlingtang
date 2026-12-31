@@ -1,8 +1,6 @@
 package main
 
 import (
-	"encoding/base64"
-	"encoding/json"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -10,31 +8,34 @@ import (
 	"testing"
 )
 
-func TestGuestCredentialHeaderRoundTrip(t *testing.T) {
-	payload, _ := json.Marshal(map[string]string{"a": "13800000000", "p": "p@ss中文"})
+func TestGuestTokenHeader(t *testing.T) {
 	req := httptest.NewRequest("GET", "/", nil)
-	req.Header.Set(guestCredHeader, base64.StdEncoding.EncodeToString(payload))
-	cred, ok := decodeGuestCredential(req)
-	if !ok || cred.Account != "13800000000" || cred.Password != "p@ss中文" {
-		t.Fatalf("decode = %+v, %v", cred, ok)
+	req.Header.Set(guestTokenHeader, "tok-abc123")
+	token, ok := decodeGuestToken(req)
+	if !ok || token != "tok-abc123" {
+		t.Fatalf("decode token = %q, %v", token, ok)
 	}
-	req.Header.Set(guestCredHeader, "not-base64!!")
-	if _, ok := decodeGuestCredential(req); ok {
-		t.Fatal("非法请求头不应解析成功")
+	req.Header.Set(guestTokenHeader, "")
+	if _, ok := decodeGuestToken(req); ok {
+		t.Fatal("空 token 不应解析成功")
+	}
+	req.Header.Set(guestTokenHeader, strings.Repeat("a", guestTokenMaxLength+1))
+	if _, ok := decodeGuestToken(req); ok {
+		t.Fatal("超长 token 不应解析成功")
 	}
 }
 
-func TestGuestUserIDDependsOnPassword(t *testing.T) {
-	a := guestUserID("13800000000", "pass-a")
-	b := guestUserID("13800000000", "pass-b")
+func TestGuestTokenUserIDDependsOnToken(t *testing.T) {
+	a := guestTokenUserID("token-a")
+	b := guestTokenUserID("token-b")
 	if a == b {
-		t.Fatal("不同密码应生成不同的访客标识")
+		t.Fatal("不同 token 应生成不同的访客标识")
 	}
 	if !isGuestUserKey(a) {
 		t.Fatalf("guest id prefix: %s", a)
 	}
-	if guestUserID("13800000000", "pass-a") != a {
-		t.Fatal("同一凭据应得到相同标识")
+	if guestTokenUserID("token-a") != a {
+		t.Fatal("同一 token 应得到相同标识")
 	}
 }
 
@@ -45,10 +46,10 @@ func TestGuestStorageNeverTouchesPersistentStore(t *testing.T) {
 	dataStore = NewJSONStore()
 	defer func() { dataStore = old }()
 
-	uid := guestUserID("13800000000", "secret-pass")
-	opWrite(uid, map[string]any{"Return": true, "mode": "qt", "zh": "13800000000", "pw": "secret-pass"})
-	if got := asString(opView(uid)["pw"]); got != "secret-pass" {
-		t.Fatalf("guest view pw = %q", got)
+	uid := guestTokenUserID("token-secret")
+	opWrite(uid, map[string]any{"Return": true, "mode": "qt", "token": "token-secret", "guest_token": true})
+	if got := asString(opView(uid)["token"]); got != "token-secret" {
+		t.Fatalf("guest view token = %q", got)
 	}
 	opWriteQTStudentExamCache(uid, []map[string]any{{"examGuid": "g1"}}, qtStudentExamCacheTTL)
 	if got := opViewQTStudentExamCache(uid); len(got) != 1 {
@@ -57,8 +58,8 @@ func TestGuestStorageNeverTouchesPersistentStore(t *testing.T) {
 
 	raw, err := os.ReadFile(path)
 	if err == nil && len(raw) > 0 {
-		if strings.Contains(string(raw), "secret-pass") || strings.Contains(string(raw), uid) {
-			t.Fatal("访客凭据与缓存不应写入 data.json")
+		if strings.Contains(string(raw), "token-secret") || strings.Contains(string(raw), uid) {
+			t.Fatal("访客 token 与缓存不应写入 data.json")
 		}
 	}
 	opDeleteQTStudentExamCache(uid)

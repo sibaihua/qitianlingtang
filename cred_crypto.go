@@ -195,10 +195,40 @@ func cloneMapShallow(src map[string]any) map[string]any {
 }
 
 // cloneUserForWrite 复制用户记录及 bound_accounts 快照，并加密其中的 zh / pw。
-func cloneUserForWrite(data map[string]any) map[string]any {
+// 对已开启零知识保护（存在 vaults）的账号，敏感字段直接剥离，绝不落盘。
+func cloneUserForWrite(userKey string, data map[string]any) map[string]any {
 	out := cloneMapShallow(data)
 	if out == nil {
 		return nil
+	}
+	vaults := vaultIDsForUserWrite(userKey, data)
+	if len(vaults) > 0 {
+		// 7net token 属于登录凭据，vault 账号只保留在进程内存中，不写入磁盘。
+		delete(out, "token")
+		curID := asString(out["account_id"])
+		if curID == "" {
+			curID = vaultStoredCurrentID(userKey)
+		}
+		if curID != "" && vaults[curID] {
+			delete(out, "zh")
+			delete(out, "pw")
+		}
+		if archives, ok := out["bound_accounts"].(map[string]any); ok {
+			newArchives := make(map[string]any, len(archives))
+			for key, raw := range archives {
+				snap := cloneMapShallow(asMap(raw))
+				if vaults[key] {
+					delete(snap, "zh")
+					delete(snap, "pw")
+					delete(snap, "token")
+				}
+				encryptCredentialFields(snap)
+				newArchives[key] = snap
+			}
+			out["bound_accounts"] = newArchives
+		}
+		encryptCredentialFields(out)
+		return out
 	}
 	encryptCredentialFields(out)
 	if archives, ok := out["bound_accounts"].(map[string]any); ok {

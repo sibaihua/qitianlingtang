@@ -850,8 +850,14 @@ func (h *CommandHandler) qtLoadTeacherAnalysis(ctx *MessageContext, exam map[str
 }
 
 func (h *CommandHandler) reloginQT(ctx *MessageContext) (map[string]any, string) {
+	zh := strings.TrimSpace(asString(h.userdata["zh"]))
+	pw := strings.TrimSpace(asString(h.userdata["pw"]))
+	if zh == "" || pw == "" {
+		// 直连访客模式只把短期 token 交给服务端，token 过期后没有密码可重新登录，由浏览器直连刷新。
+		return nil, guestTokenExpiredText
+	}
 	h.sender.SendText(messageContext(ctx), ctx, "* 凭证过期，正在尝试重新登录...")
-	response := qtStudentLoginWithContext(ctx, asString(h.userdata["zh"]), asString(h.userdata["pw"]))
+	response := qtStudentLoginWithContext(ctx, zh, pw)
 	if response["isSuccess"] != true {
 		return nil, qtStudentReloginErrorMessage(asString(response["msg"]))
 	}

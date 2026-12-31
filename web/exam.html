@@ -252,46 +252,35 @@
 <body>
 
 <div class="gate" id="gate" style="display:none">
-  <div class="gate-inner">
-    <svg class="gate-art" viewBox="0 0 168 120" fill="none" aria-hidden="true">
-        <ellipse cx="84" cy="104" rx="62" ry="9" fill="#e8eefc"/>
-        <circle cx="140" cy="26" r="14" fill="#e3f7f0"/>
-        <circle cx="28" cy="34" r="9" fill="#fff5e0"/>
-        <rect x="36" y="82" width="88" height="14" rx="5" fill="#3b5bdb"/>
-        <rect x="44" y="70" width="76" height="13" rx="5" fill="#6b8afd"/>
-        <rect x="40" y="59" width="72" height="12" rx="5" fill="#0ca678"/>
-        <rect x="54" y="84" width="11" height="6" rx="2" fill="#fff" opacity=".72"/>
-        <path d="M50 68c12-5 26-8 40-9 11 .5 20 2 29 5v-5c-9-3-19-5-29-5-14 1-26 4-40 9z" fill="#fff" opacity=".5"/>
-        <path d="M84 28l36 13-36 13-36-13z" fill="#243b8f"/>
-        <path d="M66 47v12c0 7 10 11 18 11s18-4 18-11V47l-18 6.5z" fill="#3b5bdb"/>
-        <circle cx="120" cy="41" r="3" fill="#f0b429"/>
-        <path d="M120 44v13" stroke="#f0b429" stroke-width="2.4" stroke-linecap="round"/>
-        <g transform="rotate(35 136 76)">
-          <rect x="126" y="62" width="10" height="34" rx="3" fill="#f0b429"/>
-          <path d="M126 96l5 11 5-11z" fill="#e8590c"/>
-          <rect x="126" y="62" width="10" height="6" rx="2" fill="#ffd43b"/>
-        </g>
-        <path d="M22 60l2.5 6 6 2.5-6 2.5L22 77l-2.5-6-6-2.5 6-2.5z" fill="#b7c8ff"/>
-        <path d="M146 86l1.8 4.2 4.2 1.8-4.2 1.8L146 98l-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#b7e8d8"/>
-      </svg>
-    <h1><svg class="gate-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateE)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>七天灵堂</h1>
-    <p class="gate-tag">成绩查询 · 清晰记录每一步</p>
-    <button class="gate-btn" id="gateBtn">使用 SIBH ID 登录</button>
-    <div class="gate-note">使用 SIBH ID 账号登录<br>首次登录将自动创建账户</div>
-    <div class="gate-sep"><span>或</span></div>
-    <button class="gate-btn ghost" id="gateGuestToggle" type="button">访客模式 · 使用七天学堂账号</button>
-    <div class="gate-guest" id="guestBox" style="display:none">
-      <div class="gate-msg" id="guestMsg"></div>
-      <div class="field">
-        <label for="gAccount">七天学堂账号（手机号或邮箱）</label>
-        <input type="text" id="gAccount" autocomplete="username" placeholder="请输入七天学堂账号">
-      </div>
-      <div class="field">
-        <label for="gPassword">密码</label>
-        <input type="password" id="gPassword" autocomplete="current-password" placeholder="请输入七天学堂密码">
-      </div>
-      <button class="gate-btn" id="guestBtn" type="button">进入访客模式</button>
-      <div class="gate-note">无需注册本平台账号<br>账号密码仅保存在本机浏览器，不会保存到服务器</div>
+  <div class="gate-wrap">
+    <div class="gate-brand">
+      <h1><svg class="gate-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateE)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>七天灵堂</h1>
+      <p class="gate-tag">成绩查询 · 清晰记录每一步</p>
+    </div>
+    <div class="gate-grid">
+      <section class="gate-card guest" id="guestBox">
+        <span class="gate-pill">访客模式</span>
+        <h2>直连七天学堂 · 免注册</h2>
+        <p class="gate-desc">账号密码只在本机浏览器向七天学堂官方接口登录，本站服务器只收到短期查询令牌，无法看到你的账号密码。</p>
+        <div class="gate-msg" id="guestMsg"></div>
+        <div class="field">
+          <label for="gAccount">七天学堂账号（手机号或邮箱）</label>
+          <input type="text" id="gAccount" autocomplete="username" placeholder="请输入七天学堂账号">
+        </div>
+        <div class="field">
+          <label for="gPassword">密码</label>
+          <input type="password" id="gPassword" autocomplete="current-password" placeholder="请输入七天学堂密码">
+        </div>
+        <button class="gate-btn" id="guestBtn" type="button">进入访客模式</button>
+        <div class="gate-note">无需注册本平台账号<br>凭据仅保存在本机浏览器，不会发送给本站服务器</div>
+      </section>
+      <section class="gate-card bind">
+        <span class="gate-pill">绑定模式</span>
+        <h2>SIBH ID 登录 · 多账号</h2>
+        <p class="gate-desc">登录可绑定多个七天学堂账号，凭据用你的主密码加密，服务器只保存密文。</p>
+        <button class="gate-btn" id="gateBtn" style="margin-top:auto">使用 SIBH ID 登录</button>
+        <div class="gate-note">使用 SIBH ID 账号登录<br>首次登录将自动创建账户</div>
+      </section>
     </div>
     <div class="gate-copy">原项目 ScoreBot-Go · MagicMirror 版权归原作者 Xuuyuan 所有</div>
   </div>
@@ -491,8 +480,11 @@ function radarSectionHTML(subjects){
   return '<div class="radar-card"><div class="radar-box">' + s + '</div>' + side + '</div>';
 }
 
-/* ---------- 访客模式：凭据只保存在本机浏览器（localStorage），随请求头发送给后端 ---------- */
+/* ---------- 访客模式：浏览器直连七天学堂登录，服务器只接收短期 token ---------- */
 var GUEST_KEY = 'sb_guest';
+var GUEST_TOKEN_KEY = 'sb_guest_token';
+var GUEST_LOGIN_URL = 'https://szone-my.7net.cc/login';
+var GUEST_PW_SUFFIX = '{MTgyMjU2MDU0MjF7c3pvbmV9}';
 function getGuestCred(){
   try{
     var g = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
@@ -503,44 +495,77 @@ function getGuestCred(){
 function setGuestCred(account, password){
   try{ localStorage.setItem(GUEST_KEY, JSON.stringify({account: account, password: password})); }catch(e){}
 }
-function clearGuestCred(){ try{ localStorage.removeItem(GUEST_KEY); }catch(e){} }
-function guestCredHeader(){
+function clearGuestCred(){
+  try{ localStorage.removeItem(GUEST_KEY); }catch(e){}
+  clearGuestToken();
+}
+function getGuestToken(){ try{ return sessionStorage.getItem(GUEST_TOKEN_KEY) || ''; }catch(e){ return ''; } }
+function setGuestToken(t){
+  try{ if(t) sessionStorage.setItem(GUEST_TOKEN_KEY, t); else sessionStorage.removeItem(GUEST_TOKEN_KEY); }catch(e){}
+}
+function clearGuestToken(){ setGuestToken(''); }
+function guestEncodePassword(pw){
+  return btoa(unescape(encodeURIComponent(String(pw) + GUEST_PW_SUFFIX)));
+}
+function guestDirectLogin(account, password){
+  var body = 'userCode=' + encodeURIComponent(account) + '&password=' + encodeURIComponent(guestEncodePassword(password));
+  return fetch(GUEST_LOGIN_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded; charset=utf-8', 'Version':'4.6.4'},
+    body:body,
+    credentials:'omit'
+  }).then(function(r){ return r.json().catch(function(){ return null; }); })
+    .then(function(j){
+      var token = j && j.data && j.data.token;
+      if(j && Number(j.status) === 200 && token) return String(token);
+      var msg = (j && j.message) || '七天学堂账号或密码错误';
+      if(String(msg).indexOf('密码') >= 0 || String(msg).indexOf('账号') >= 0) msg = '七天学堂账号或密码错误，请重新输入';
+      throw new Error(msg);
+    });
+}
+var guestRefreshPromise = null;
+function refreshGuestToken(){
+  if(guestRefreshPromise) return guestRefreshPromise;
   var g = getGuestCred();
-  if(!g) return '';
-  try{ return btoa(unescape(encodeURIComponent(JSON.stringify({a: g.account, p: g.password})))); }catch(e){ return ''; }
+  if(!g) return Promise.resolve(false);
+  guestRefreshPromise = guestDirectLogin(g.account, g.password).then(function(token){
+    setGuestToken(token); guestRefreshPromise = null; return true;
+  }, function(){
+    guestRefreshPromise = null; return false;
+  });
+  return guestRefreshPromise;
 }
 function guestBoxOpen(show, msg){
   var box = $('guestBox'); if(!box) return;
-  box.style.display = show ? '' : 'none';
   var m = $('guestMsg'); if(m) m.textContent = msg || '';
   if(show){
     var g = getGuestCred();
-    if(g && !$('gAccount').value) $('gAccount').value = g.account;
-    setTimeout(function(){
-      var target = ($('gAccount').value && !msg) ? $('gPassword') : $('gAccount');
-      if(target) target.focus();
-    }, 30);
+    if(g && $('gAccount') && !$('gAccount').value) $('gAccount').value = g.account;
   }
 }
 function guestLoginSubmit(){
   var acc = $('gAccount').value.trim(), pw = $('gPassword').value.trim();
   var m = $('guestMsg'); m.textContent = '';
   if(!acc || !pw){ m.textContent = '请填写七天学堂账号和密码'; return; }
-  var b = $('guestBtn'); b.disabled = true; b.textContent = '正在验证七天学堂账号…';
-  setGuestCred(acc, pw);
-  return api('guest/login', {method:'POST', body:{account:acc, password:pw}}).then(function(res){
+  var b = $('guestBtn'); b.disabled = true; b.textContent = '正在直连七天学堂…';
+  clearGuestToken();
+  guestDirectLogin(acc, pw).then(function(token){
+    setGuestCred(acc, pw);
+    setGuestToken(token);
+    return api('auth/me');
+  }).then(function(res){
     b.disabled = false; b.textContent = '进入访客模式';
-    if(!res || !res.ok){
-      clearGuestCred();
-      m.textContent = (res && res.msg) || '登录失败，请检查账号密码';
+    if(!res || !res.logged_in){
+      clearGuestToken();
+      m.textContent = (res && res.guest_error) || '登录失败，请检查账号密码';
       return;
     }
     $('gPassword').value = '';
     enterApp(res);
     loadAll();
-  }, function(){
+  }, function(err){
     b.disabled = false; b.textContent = '进入访客模式';
-    m.textContent = '网络异常，请稍后重试';
+    m.textContent = (err && err.message) || '网络异常，请稍后重试';
   });
 }
 
@@ -548,8 +573,8 @@ function api(path, opts){
   opts = opts || {};
   opts.credentials = 'same-origin';
   opts.headers = opts.headers || {};
-  var gh = guestCredHeader();
-  if(gh) opts.headers['X-Guest-Cred'] = gh;
+  var gt = getGuestToken();
+  if(gt) opts.headers['X-Guest-Token'] = gt;
   if(opts.body && typeof opts.body === 'object'){
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(opts.body);
@@ -557,6 +582,21 @@ function api(path, opts){
   return fetch(API + path, opts).then(function(r){
     if(r.status === 401){ showGate('登录状态已失效，请重新登录'); return null; }
     return r.json().catch(function(){ return {ok:false,msg:'响应解析失败'}; });
+  }).then(function(res){
+    if(res && res.vault_locked){
+      location.href = '/#overview';
+      return null;
+    }
+    if(res && res.ok === false && res.msg && res.msg.indexOf('访客登录状态已过期') >= 0 && !opts._guestRetry){
+      return refreshGuestToken().then(function(ok){
+        if(!ok) return res;
+        var next = {};
+        for(var k in opts) next[k] = opts[k];
+        next._guestRetry = true;
+        return api(path, next);
+      });
+    }
+    return res;
   });
 }
 
@@ -593,7 +633,27 @@ function boot(){
   if(!GUID){ $('topbar').style.display = ''; showFatal('缺少考试标识', '请从考试列表或成绩总览进入某场考试。'); return; }
   api('auth/me').then(function(res){
     if(!res){ showGate(); return; }
+    if(res.vault_locked){ location.href = '/#overview'; return; }
     if(!res.logged_in){
+      if(getGuestCred() && res.guest_error && res.guest_error.indexOf('访客登录状态已过期') >= 0){
+        return refreshGuestToken().then(function(ok){
+          if(!ok){ showGate(); guestBoxOpen(true, res.guest_error); return; }
+          return api('auth/me').then(function(r2){
+            if(r2 && r2.logged_in){ enterApp(r2); loadAll(); return; }
+            showGate();
+            if(r2 && r2.guest_error) guestBoxOpen(true, r2.guest_error);
+          });
+        });
+      }
+      if(getGuestCred() && !res.guest_error && !getGuestToken()){
+        return refreshGuestToken().then(function(ok){
+          if(!ok){ showGate(); return; }
+          return api('auth/me').then(function(r2){
+            if(r2 && r2.logged_in){ enterApp(r2); loadAll(); return; }
+            showGate();
+          });
+        });
+      }
       showGate();
       if(res.guest_error) guestBoxOpen(true, res.guest_error);
       return;
@@ -1031,9 +1091,6 @@ $('btnLogout').onclick = function(){
   });
 };
 
-$('gateGuestToggle').onclick = function(){
-  guestBoxOpen($('guestBox').style.display === 'none');
-};
 $('guestBtn').onclick = guestLoginSubmit;
 $('gPassword').addEventListener('keydown', function(e){
   if(e.key === 'Enter'){ e.preventDefault(); guestLoginSubmit(); }

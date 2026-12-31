@@ -48,9 +48,10 @@ type webExamItem struct {
 }
 
 type webBindRequest struct {
-	Platform string `json:"platform"`
-	Account  string `json:"account"`
-	Password string `json:"password"`
+	Platform string         `json:"platform"`
+	Account  string         `json:"account"`
+	Password string         `json:"password"`
+	Vault    map[string]any `json:"vault"`
 }
 
 // platformAliases 把前端传来的平台标识收敛成 /绑定账号 使用的类型编号。
@@ -74,7 +75,15 @@ var modeLabels = map[string]string{
 }
 
 // bindingFields 构成一次绑定所需的全部字段，存档与恢复都以它为准。
-var bindingFields = []string{"mode", "zh", "pw", "token", "name", "school", "grade", "xuehao", "banji", "id", "exam"}
+var bindingFields = []string{"mode", "zh", "pw", "token", "name", "school", "grade", "xuehao", "banji", "id", "exam", "account_id", "account_hint"}
+
+// webProfileAccount 返回可展示的账号：解锁时为完整账号，锁定时退回脱敏账号。
+func webProfileAccount(profile map[string]any) string {
+	if zh := asString(profile["zh"]); zh != "" {
+		return zh
+	}
+	return asString(profile["account_hint"])
+}
 
 func snapshotBinding(profile map[string]any) map[string]any {
 	snap := map[string]any{}
@@ -150,6 +159,13 @@ func webAuthHandler(w http.ResponseWriter, userID string) (*CommandHandler, *Mes
 	ctx.Ctx = nil
 	h := newCommandHandler(NewWebChatSender())
 	if ok, msg := h.requireAuth(ctx); !ok {
+		profile := opView(userID)
+		if profile["vault_locked"] == true {
+			writeJSON(w, http.StatusLocked, map[string]any{
+				"ok": false, "vault_locked": true, "msg": "凭据库已锁定，请输入主密码解锁",
+			})
+			return nil, nil, false
+		}
 		writeJSON(w, http.StatusBadRequest, map[string]any{
 			"ok": false, "msg": strings.TrimPrefix(msg, "* 错误: "), "need_bind": true,
 		})
@@ -495,7 +511,8 @@ func sameAccountSnapshot(snap map[string]any, mode, account string) bool {
 		strings.EqualFold(strings.TrimSpace(asString(snap["zh"])), strings.TrimSpace(account))
 }
 
-// handleWebBind 绑定七天学堂账号（账号与密码经加密后保存在服务器，可保存同平台多个账号）。
+// handleWebBind 绑定七天学堂账号。
+// 凭据在浏览器用主密码加密后随请求上传（vault），服务端只验证一次登录、保存密文，不落盘明文。
 func handleWebBind(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	if r.Method != http.MethodPost {
@@ -511,7 +528,7 @@ func handleWebBind(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req webBindRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, vaultMaxBodyBytes)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "请求体解析失败"})
 		return
 	}
@@ -529,61 +546,107 @@ func handleWebBind(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "请填写账号和密码"})
 		return
 	}
-
-	// 绑定流程会重建用户记录（opDelete），先把 OAuth 资料与已有绑定存档留住，成功后写回。
-	before := opView(userID)
-	oldMode := asString(before["mode"])
-	archives := archiveMap(before)
-	oauthKeep := map[string]any{}
-	for k, v := range before {
-		if strings.HasPrefix(k, "oauth_") {
-			oauthKeep[k] = v
-		}
-	}
-	// 无论是否更换账号，都把当前七天学堂账号完整归档，这样同平台再绑新账号时旧账号仍然保留。
-	if oldMode == "qt" {
-		oldID := webAccountID(oldMode, asString(before["zh"]))
-		archives[oldID] = snapshotBinding(before)
-	}
-
-	ctx := webNewContext(userID, fmt.Sprintf("/绑定账号 %s %s %s", ptype, req.Account, req.Password))
-	h := newCommandHandler(NewWebChatSender())
-	msg := h.bindAccount(ctx)
-	if strings.Contains(msg, "* 错误") {
+	blob, blobOK := vaultNormalizeBlob(req.Vault)
+	if !blobOK {
 		writeJSON(w, http.StatusBadRequest, map[string]any{
-			"ok": false, "msg": strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(msg, "* 错误: "), "* 错误:")),
+			"ok": false, "msg": "缺少主密码加密的凭据（请刷新页面后重试）",
 		})
 		return
 	}
 
-	after := opView(userID)
-	for k, v := range oauthKeep {
-		after[k] = v
+	before := opView(userID)
+	if before["vault_locked"] == true {
+		writeJSON(w, http.StatusLocked, map[string]any{
+			"ok": false, "vault_locked": true, "msg": "凭据库已锁定，请输入主密码解锁",
+		})
+		return
 	}
-	// 新绑定的账号若此前已在存档里（重复绑定同一账号），去掉旧存档避免重复列出。
-	newMode, newAccount := asString(after["mode"]), asString(after["zh"])
-	newID := webAccountID(newMode, newAccount)
+	// 已有旧版（服务端密钥加密）绑定时，不允许直接再绑新账号，避免旧凭据继续留在服务端可解密状态。
+	oldVaultEnabled := vaultEnabled(before)
+	oldMode := asString(before["mode"])
+	if !oldVaultEnabled && (oldMode != "" || len(archiveMap(before)) > 0) {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"ok": false, "msg": "请先在设置中开启零知识保护，再绑定新的账号",
+		})
+		return
+	}
+
+	ctx := webNewContext(userID, "")
+	res := qtStudentLoginWithContext(ctx, req.Account, req.Password)
+	if res["isSuccess"] != true {
+		msg := guestLoginError(asString(res["msg"]))
+		if msg == "" {
+			msg = "账号或密码错误"
+		}
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": msg})
+		return
+	}
+
+	// 归档当前账号（支持同平台多账号切换）。
+	archives := archiveMap(before)
+	newID := webAccountID("qt", req.Account)
+	if oldMode == "qt" {
+		oldID := vaultCurrentAccountID(before)
+		if oldID != "" {
+			if oldAccount := webProfileAccount(before); oldAccount != "" {
+				archives[oldID] = snapshotBinding(before)
+			}
+		}
+	}
+	// 新绑定的账号若此前已存在，去掉旧存档避免重复列出。
 	for _, key := range sortedArchiveKeys(archives) {
 		snap := asMap(archives[key])
-		if key == newID || (newMode != "" && sameAccountSnapshot(snap, newMode, newAccount)) {
+		if key == newID || (oldMode != "" && sameAccountSnapshot(snap, "qt", req.Account)) {
 			delete(archives, key)
 		}
 	}
+
+	vaults := map[string]any{}
+	for id, v := range asMap(before["vaults"]) {
+		vaults[id] = v
+	}
+	vaults[newID] = blob
+
+	after := map[string]any{}
+	for k, v := range before {
+		after[k] = v
+	}
+	after["mode"] = "qt"
+	after["zh"] = req.Account
+	after["pw"] = req.Password
+	after["token"] = res["token"]
+	after["name"] = res["name"]
+	after["school"] = res["school"]
+	after["grade"] = res["grade"]
+	after["xuehao"] = nil
+	after["banji"] = nil
+	after["id"] = nil
+	after["vaults"] = vaults
+	after["account_id"] = newID
+	after["account_hint"] = maskVaultAccount(req.Account)
 	after["bound_accounts"] = archives
+	delete(after, "Return")
+	delete(after, "vault_locked")
+	delete(after, "vault_enabled")
+
+	// 新账号凭据只进内存解锁态；旧账号凭据在解锁时已在内存中。
+	vaultBindSession(userID, newID, vaultCred{Zh: req.Account, Pw: req.Password}, asString(res["token"]))
 	opWrite(userID, after)
 	opDeleteQTStudentExamCache(userID)
 
+	now := opView(userID)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":             true,
 		"platform":       ptype,
-		"mode":           asString(after["mode"]),
+		"mode":           asString(now["mode"]),
 		"platform_label": platformLabels[ptype],
-		"name":           asString(after["name"]),
-		"school":         asString(after["school"]),
-		"grade":          asString(after["grade"]),
-		"account":        asString(after["zh"]),
-		"saved_accounts": webAccountSummaries(opView(userID)),
-		"message":        strings.TrimSpace(msg),
+		"name":           asString(now["name"]),
+		"school":         asString(now["school"]),
+		"grade":          asString(now["grade"]),
+		"account":        asString(now["zh"]),
+		"saved_accounts": webAccountSummaries(now),
+		"vault_enabled":  true,
+		"message":        "绑定成功",
 	})
 }
 
@@ -594,10 +657,10 @@ func webAccountSummaries(profile map[string]any) []map[string]any {
 	currentAccount := asString(profile["zh"])
 	if currentMode == "qt" {
 		out = append(out, map[string]any{
-			"id":      webAccountID(currentMode, currentAccount),
+			"id":      vaultCurrentAccountID(profile),
 			"mode":    currentMode,
 			"label":   defaultString(modeLabels[currentMode], currentMode),
-			"account": currentAccount,
+			"account": webProfileAccount(profile),
 			"name":    asString(profile["name"]),
 			"school":  asString(profile["school"]),
 			"current": true,
@@ -614,7 +677,7 @@ func webAccountSummaries(profile map[string]any) []map[string]any {
 			"id":      key,
 			"mode":    mode,
 			"label":   defaultString(modeLabels[mode], mode),
-			"account": asString(snap["zh"]),
+			"account": defaultString(asString(snap["zh"]), asString(snap["account_hint"])),
 			"name":    asString(snap["name"]),
 			"school":  asString(snap["school"]),
 			"current": false,
@@ -654,13 +717,19 @@ func handleWebSwitch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	profile := opView(userID)
+	if profile["vault_locked"] == true {
+		writeJSON(w, http.StatusLocked, map[string]any{
+			"ok": false, "vault_locked": true, "msg": "凭据库已锁定，请输入主密码解锁",
+		})
+		return
+	}
 	currentMode := asString(profile["mode"])
-	currentID := webAccountID(currentMode, asString(profile["zh"]))
+	currentID := vaultCurrentAccountID(profile)
 	if currentMode != "" && (req.ID == currentID || (req.ID == "" && req.Mode == currentMode)) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok": true, "mode": currentMode, "label": defaultString(modeLabels[currentMode], currentMode),
 			"name": asString(profile["name"]), "school": asString(profile["school"]),
-			"account": asString(profile["zh"]), "accounts": webAccountSummaries(profile),
+			"account": webProfileAccount(profile), "accounts": webAccountSummaries(profile),
 		})
 		return
 	}
@@ -688,6 +757,12 @@ func handleWebSwitch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	snap := asMap(archives[targetKey])
+	if asString(snap["account_id"]) == "" {
+		snap["account_id"] = targetKey
+	}
+	if asString(snap["account_hint"]) == "" {
+		snap["account_hint"] = maskVaultAccount(asString(snap["zh"]))
+	}
 	if currentMode != "" && targetKey != currentID {
 		archives[currentID] = snapshotBinding(profile)
 	}
@@ -695,17 +770,21 @@ func handleWebSwitch(w http.ResponseWriter, r *http.Request) {
 	next := cloneMapShallow(profile)
 	next = applyBinding(next, snap)
 	next["bound_accounts"] = archives
+	delete(next, "vault_locked")
+	delete(next, "vault_enabled")
+	vaultClearToken(userID)
 	opWrite(userID, next)
 	opDeleteQTStudentExamCache(userID)
 
+	now := opView(userID)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":       true,
-		"mode":     asString(next["mode"]),
-		"label":    defaultString(modeLabels[asString(next["mode"])], asString(next["mode"])),
-		"name":     asString(next["name"]),
-		"school":   asString(next["school"]),
-		"account":  asString(next["zh"]),
-		"accounts": webAccountSummaries(opView(userID)),
+		"mode":     asString(now["mode"]),
+		"label":    defaultString(modeLabels[asString(now["mode"])], asString(now["mode"])),
+		"name":     asString(now["name"]),
+		"school":   asString(now["school"]),
+		"account":  webProfileAccount(now),
+		"accounts": webAccountSummaries(now),
 	})
 }
 
@@ -734,8 +813,14 @@ func handleWebUnbind(w http.ResponseWriter, r *http.Request) {
 	req.Mode = strings.TrimSpace(req.Mode)
 
 	profile := opView(userID)
+	if profile["vault_locked"] == true {
+		writeJSON(w, http.StatusLocked, map[string]any{
+			"ok": false, "vault_locked": true, "msg": "凭据库已锁定，请输入主密码解锁",
+		})
+		return
+	}
 	currentMode := asString(profile["mode"])
-	currentID := webAccountID(currentMode, asString(profile["zh"]))
+	currentID := vaultCurrentAccountID(profile)
 	archives := archiveMap(profile)
 
 	// 只删除某个非当前账号存档。
@@ -758,6 +843,19 @@ func handleWebUnbind(w http.ResponseWriter, r *http.Request) {
 		}
 		delete(archives, targetKey)
 		profile["bound_accounts"] = archives
+		delete(profile, "Return")
+		delete(profile, "vault_locked")
+		delete(profile, "vault_enabled")
+		if vaultEnabled(profile) {
+			vaults := map[string]any{}
+			for id, v := range asMap(profile["vaults"]) {
+				if id != targetKey {
+					vaults[id] = v
+				}
+			}
+			profile["vaults"] = vaults
+			vaultRemoveAccount(userID, targetKey)
+		}
 		opWrite(userID, profile)
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":       true,
@@ -789,13 +887,36 @@ func handleWebUnbind(w http.ResponseWriter, r *http.Request) {
 	if len(archives) > 0 {
 		nextKey := sortedArchiveKeys(archives)[0]
 		snap := asMap(archives[nextKey])
+		if asString(snap["account_id"]) == "" {
+			snap["account_id"] = nextKey
+		}
+		if asString(snap["account_hint"]) == "" {
+			snap["account_hint"] = maskVaultAccount(asString(snap["zh"]))
+		}
 		delete(archives, nextKey)
 		kept = applyBinding(kept, snap)
 		kept["bound_accounts"] = archives
 	} else {
 		kept["bound_accounts"] = map[string]any{}
 	}
+	if vaultEnabled(profile) {
+		vaults := map[string]any{}
+		for id, v := range asMap(profile["vaults"]) {
+			if id != currentID {
+				vaults[id] = v
+			}
+		}
+		if len(vaults) > 0 {
+			kept["vaults"] = vaults
+		} else {
+			delete(kept, "vaults")
+		}
+		vaultRemoveAccount(userID, currentID)
+	}
 	// JSON 存储的写入是合并而非覆盖，先删除旧记录再写回保留字段，确保被删账号的凭据彻底清除。
+	delete(kept, "Return")
+	delete(kept, "vault_locked")
+	delete(kept, "vault_enabled")
 	opDelete(userID)
 	if len(kept) > 0 {
 		opWrite(userID, kept)
@@ -845,15 +966,17 @@ func handleWebProfile(w http.ResponseWriter, r *http.Request) {
 		label = defaultString(modeLabels[mode], mode)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"ok":         true,
-		"bound":      mode != "",
-		"mode":       mode,
-		"mode_label": label,
-		"account":    asString(profile["zh"]),
-		"name":       asString(profile["name"]),
-		"school":     asString(profile["school"]),
-		"grade":      asString(profile["grade"]),
-		"accounts":   webAccountSummaries(profile),
+		"ok":            true,
+		"bound":         mode != "",
+		"mode":          mode,
+		"mode_label":    label,
+		"account":       webProfileAccount(profile),
+		"name":          asString(profile["name"]),
+		"school":        asString(profile["school"]),
+		"grade":         asString(profile["grade"]),
+		"accounts":      webAccountSummaries(profile),
+		"vault_enabled": vaultEnabled(profile),
+		"vault_locked":  profile["vault_locked"] == true,
 	})
 }
 

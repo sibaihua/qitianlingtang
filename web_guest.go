@@ -2,67 +2,51 @@ package main
 
 import (
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"net/http"
 	"strings"
 )
 
-// 访客模式：访客不需要本平台账号，只需七天学堂账号。
-// 账号密码只保存在浏览器 localStorage 中，每次请求通过 X-Guest-Cred 请求头（Base64 JSON）带到服务端；
-// 服务端不落盘保存，仅在内存中换取并缓存七天学堂 token。
-const guestCredHeader = "X-Guest-Cred"
+// 访客模式（直连登录）：
+// 浏览器直接向七天学堂官方接口（szone-my.7net.cc/login）提交账号密码并拿到短期 token，
+// 本站服务器只接收该 token（X-Guest-Token 请求头），从不接触访客的账号密码；
+// 访客资料只保存在进程内临时存储（guestStore），不写入 data.json / 数据库。
+const (
+	guestTokenHeader      = "X-Guest-Token"
+	guestTokenExpiredText = "访客登录状态已过期，请重新登录"
+	guestTokenMaxLength   = 4096
+)
 
-type guestCredential struct {
-	Account  string `json:"a"`
-	Password string `json:"p"`
+func decodeGuestToken(r *http.Request) (string, bool) {
+	token := strings.TrimSpace(r.Header.Get(guestTokenHeader))
+	if token == "" || len(token) > guestTokenMaxLength {
+		return "", false
+	}
+	if strings.ContainsAny(token, "\r\n\t ") {
+		return "", false
+	}
+	return token, true
 }
 
-func decodeGuestCredential(r *http.Request) (guestCredential, bool) {
-	raw := strings.TrimSpace(r.Header.Get(guestCredHeader))
-	if raw == "" {
-		return guestCredential{}, false
-	}
-	data, err := base64.StdEncoding.DecodeString(raw)
-	if err != nil {
-		data, err = base64.RawURLEncoding.DecodeString(strings.TrimRight(raw, "="))
-		if err != nil {
-			return guestCredential{}, false
-		}
-	}
-	var cred guestCredential
-	if err := json.Unmarshal(data, &cred); err != nil {
-		return guestCredential{}, false
-	}
-	cred.Account = strings.TrimSpace(cred.Account)
-	cred.Password = strings.TrimSpace(cred.Password)
-	if cred.Account == "" || cred.Password == "" {
-		return guestCredential{}, false
-	}
-	return cred, true
-}
-
-// guestUserID 以“账号 + 密码”的哈希作为访客内存标识：密码不同会得到不同的临时记录，
-// 避免他人仅凭账号命中上一位访客缓存的 token。
-func guestUserID(account, password string) string {
-	sum := sha256.Sum256([]byte("qt\x00" + strings.ToLower(strings.TrimSpace(account)) + "\x00" + password))
+// guestTokenUserID 以 token 的哈希作为访客内存标识，不同 token 不会命中彼此的临时记录。
+func guestTokenUserID(token string) string {
+	sum := sha256.Sum256([]byte("qt-token\x00" + token))
 	return guestUserPrefix + hex.EncodeToString(sum[:12])
 }
 
-// webGuestFromRequest 解析请求头中的访客凭据，并把账号写入进程内临时记录（不落盘）。
+// webGuestFromRequest 解析请求头中的访客 token，并把短期状态写入进程内临时记录（不落盘）。
 func webGuestFromRequest(r *http.Request) (string, bool) {
-	cred, ok := decodeGuestCredential(r)
+	token, ok := decodeGuestToken(r)
 	if !ok {
 		return "", false
 	}
-	uid := guestUserID(cred.Account, cred.Password)
+	uid := guestTokenUserID(token)
 	guestTouch(uid)
 	guestStore.WriteUser(uid, map[string]any{
-		"Return": true,
-		"mode":   "qt",
-		"zh":     cred.Account,
-		"pw":     cred.Password,
+		"Return":      true,
+		"mode":        "qt",
+		"token":       token,
+		"guest_token": true,
 	})
 	return uid, true
 }
@@ -84,7 +68,7 @@ func guestLoginError(msg string) string {
 	return strings.TrimSpace(msg)
 }
 
-// guestProfile 用访客内存记录中的凭据换取七天学堂资料（token 失效时自动重新登录）。
+// guestProfile 用访客内存记录中的 token 获取七天学堂资料。
 func guestProfile(uid string) (name, school, grade, account, errMsg string) {
 	profile := opView(uid)
 	account = asString(profile["zh"])
@@ -93,6 +77,9 @@ func guestProfile(uid string) (name, school, grade, account, errMsg string) {
 	ctx := webNewContext(uid, "")
 	_, info, err := h.qtLoadUserInfoWithRelogin(ctx)
 	if err != "" {
+		if profile["guest_token"] == true {
+			return "", "", "", "", guestTokenExpiredText
+		}
 		return "", "", "", account, guestLoginError(err)
 	}
 	profile = opView(uid)
@@ -118,52 +105,4 @@ func guestPayload(uid, name, school, grade, account string) map[string]any {
 		"mode":      "qt",
 		"bound":     true,
 	}
-}
-
-// handleWebGuestLogin 校验七天学堂账号并进入访客模式；服务端不保存凭据。
-func handleWebGuestLogin(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Cache-Control", "no-store")
-	if r.Method != http.MethodPost {
-		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"ok": false, "msg": "仅支持 POST 请求"})
-		return
-	}
-	var req struct {
-		Account  string `json:"account"`
-		Password string `json:"password"`
-	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "请求体解析失败"})
-		return
-	}
-	account := strings.TrimSpace(req.Account)
-	password := strings.TrimSpace(req.Password)
-	if account == "" || password == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "请填写七天学堂账号和密码"})
-		return
-	}
-
-	uid := guestUserID(account, password)
-	ctx := webNewContext(uid, "")
-	res := qtStudentLoginWithContext(ctx, account, password)
-	if res["isSuccess"] != true {
-		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "msg": defaultString(guestLoginError(asString(res["msg"])), "七天学堂账号或密码错误")})
-		return
-	}
-
-	guestTouch(uid)
-	guestStore.WriteUser(uid, map[string]any{
-		"Return": true,
-		"mode":   "qt",
-		"zh":     account,
-		"pw":     password,
-		"token":  res["token"],
-		"name":   res["name"],
-		"school": res["school"],
-		"grade":  res["grade"],
-	})
-	token := asString(res["token"])
-	if info := asMap(res["userInfo"]); len(info) > 0 && token != "" {
-		qtProfileCachePut(token, info)
-	}
-	writeJSON(w, http.StatusOK, guestPayload(uid, asString(res["name"]), asString(res["school"]), asString(res["grade"]), account))
 }

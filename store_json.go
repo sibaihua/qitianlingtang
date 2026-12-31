@@ -84,10 +84,38 @@ func NewJSONStore() *JSONStore {
 	return s
 }
 
-// encryptStoredSecrets 把 users 里仍是明文的 zh / pw（含 bound_accounts 快照）加密。
+// encryptStoredSecrets 把 users 里仍是明文的 zh / pw（含 bound_accounts 快照）加密；
+// 已开启零知识保护（带 vaults）的账号则清理任何历史残留的明文/服务端密文与 token。
 func (s *JSONStore) encryptStoredSecrets() bool {
 	changed := false
 	for _, user := range s.data.Users {
+		vaults := user["vaults"]
+		if vm, ok := vaults.(map[string]any); ok && len(vm) > 0 {
+			for _, field := range []string{"zh", "pw", "token"} {
+				if _, exists := user[field]; exists {
+					delete(user, field)
+					changed = true
+				}
+			}
+			if archives, ok := user["bound_accounts"].(map[string]any); ok {
+				for key, raw := range archives {
+					if _, hasVault := vm[key]; !hasVault {
+						continue
+					}
+					snap, ok := raw.(map[string]any)
+					if !ok {
+						continue
+					}
+					for _, field := range []string{"zh", "pw", "token"} {
+						if _, exists := snap[field]; exists {
+							delete(snap, field)
+							changed = true
+						}
+					}
+				}
+			}
+			continue
+		}
 		if encryptCredentialFields(user) {
 			changed = true
 		}

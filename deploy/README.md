@@ -46,8 +46,7 @@ nginx -t && systemctl reload nginx
 - 会话 Cookie 使用 HMAC-SHA256 签名，密钥来自 `SESSION_KEY_FILE`；密钥丢失会强制所有人重新登录。
 - 如果前面挂了 CDN（Cloudflare / EdgeOne 等），改动后端路由前缀后要记得刷新缓存，
   这也是本项目同时注册 `/api/` 与 `/sbapi/` 两个前缀的原因。
-- OAuth 用户的七天学堂账号密码以 AES-256-GCM 加密后保存在 `JSON_STORE_PATH` 指向的文件里（默认 `/opt/scorebot/data.json`），
-  密钥单独存放在 `cred.key`（或 `CRED_KEY_FILE` / `CRED_KEY`）；两个文件都已在 `.gitignore` 中排除，切勿提交到仓库。
-- 访客模式不需要本平台账号，凭据只保存在浏览器 `localStorage`，服务端仅在内存中临时保存七天学堂 token，不写入 `data.json`。
+- OAuth 账户的七天学堂凭据：启用零知识保护后，服务器只保存浏览器用主密码（PBKDF2-SHA256 + AES-256-GCM）加密的密文，磁盘上不再有明文或可被服务器密钥解开的密码；旧版账号仍以 `cred.key` 加密，设置页可迁移。`data.json`、`cred.key` 等文件已列入 `.gitignore`，切勿提交到仓库。
+- 访客模式不需要本平台账号：浏览器直连七天学堂官方接口（`szone-my.7net.cc/login`）用账号密码换短期 token，账号密码只保存在浏览器 `localStorage` 不经过本站服务器；服务端通过 `X-Guest-Token` 请求头接收 token，仅在进程内存临时保存（不写入 `data.json`，重启或空闲后清理）。
 - 分享报告（`/s/<id>`）的快照保存在 `shares.json`（0600，7 天过期，上限 500 条，已加入 `.gitignore`）；隐藏项在写入快照前即被丢弃。
 - nginx 需要把 `/s/<id>` 重写到 `/exam.html`（见 `nginx.conf.example`），否则分享短链打不开。
