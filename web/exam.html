@@ -198,8 +198,6 @@
 /* ---------- 分享报告 ---------- */
 .share-btn{height:30px;padding:0 12px;border:1px solid var(--primary-line);background:var(--primary-soft);color:var(--primary-dark);border-radius:8px;font-size:13px;font-weight:500;transition:background .12s,border-color .12s;white-space:nowrap}
 .share-btn:hover{background:#dfe8ff;border-color:var(--primary)}
-.share-back{font-size:13px;color:var(--primary-dark);font-weight:500;white-space:nowrap}
-.share-back:hover{text-decoration:underline}
 
 .share-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:16px;padding:10px 16px;border:1px solid var(--primary-line);background:var(--primary-soft);border-radius:12px;font-size:12.5px;color:#34478f;line-height:1.6}
 .share-banner b{font-size:13px;font-weight:700;color:var(--primary-dark)}
@@ -294,7 +292,6 @@
   </nav>
   <div class="top-right">
     <button class="share-btn" id="btnShare" type="button" style="display:none">分享报告</button>
-    <a class="share-back" id="shareBack" href="/" style="display:none">我也要生成 →</a>
     <span id="whoName"></span>
     <button class="logout" id="btnLogout">退出</button>
   </div>
@@ -601,7 +598,6 @@ function showShareError(title, desc){
   $('btnShare').style.display = 'none';
   $('whoName').style.display = 'none';
   $('btnLogout').style.display = 'none';
-  $('shareBack').style.display = '';
   var nav = document.querySelector('.top-nav');
   if(nav) nav.innerHTML = '<span class="crumb-cur">分享报告</span>';
   showFatal(title, desc);
@@ -625,7 +621,6 @@ function enterShareView(res){
   $('whoName').style.display = 'none';
   $('btnLogout').style.display = 'none';
   $('btnShare').style.display = 'none';
-  $('shareBack').style.display = '';
   var nav = document.querySelector('.top-nav');
   if(nav) nav.innerHTML = '<span class="crumb-cur">分享报告</span>';
 
