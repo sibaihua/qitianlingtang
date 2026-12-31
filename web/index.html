@@ -478,6 +478,7 @@ var settingsLoaded = false, unclaimedLoaded = false, growthLoaded = false;
 var growthData = null, growthCur = '';
 var GROWTH_DESC = '按单科查看历次考试的等第变化 · 纵轴为等第，A 最高';
 var progressLoaded = false, progressData = null, progressExam = 0, progressRange = '24h', progressTimer = null;
+var progressMaxExam = 0;
 var PROG_RANGES = [['6h','6 小时',6*3600e3],['24h','24 小时',24*3600e3],['3d','3 天',3*86400e3],['all','全部',0]];
 var PROG_COLORS = ['#3b5bdb','#0c9ea8','#d9820b','#7048e8','#e8590c','#0ca678'];
 
@@ -1495,8 +1496,16 @@ function loadProgress(refreshUpstream){
       return;
     }
     progressData = normProgress(res);
-    if(progressData.exams.length && !progressData.exams.some(function(e){ return e.id === progressExam; })){
-      progressExam = progressData.exams[0].id;
+    if(progressData.exams.length){
+      // 出现 exam_id 更大的新考试时自动切到最新那场；否则保留用户手动选中的考试。
+      var topId = progressData.exams[0].id;
+      if(topId > progressMaxExam){
+        progressMaxExam = topId;
+        progressExam = topId;
+      }
+      if(!progressData.exams.some(function(e){ return e.id === progressExam; })){
+        progressExam = topId;
+      }
     }
     renderProgress();
     scheduleProgressRefresh();
