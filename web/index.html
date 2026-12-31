@@ -20,7 +20,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261231c">
+<link rel="stylesheet" href="theme.css?v=20261231d">
 <style>
 /* ---------- 布局 ---------- */
 .app{display:none;min-height:100vh}
@@ -245,12 +245,20 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
 <div class="gate" id="gate" style="display:none">
   <div class="gate-wrap">
     <div class="gate-brand">
-      <h1><svg class="gate-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateI)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>七天灵堂</h1>
+      <div class="gate-emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateI)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1>七天灵堂</h1>
       <p class="gate-tag">成绩查询 · 清晰记录每一步</p>
     </div>
-    <div class="gate-grid">
-      <section class="gate-card guest" id="guestBox">
-        <span class="gate-pill">访客模式</span>
+    <div class="gate-card">
+      <div class="gate-tabs" role="tablist" aria-label="登录方式">
+        <button class="gate-tab active" type="button" role="tab" aria-selected="true" data-tab="guest" id="gateTabGuest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>访客模式
+        </button>
+        <button class="gate-tab" type="button" role="tab" aria-selected="false" data-tab="bind" id="gateTabBind">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>绑定模式
+        </button>
+      </div>
+      <section class="gate-pane guest active" id="guestBox" data-pane="guest">
         <h2>直连七天学堂 · 免注册</h2>
         <p class="gate-desc">账号密码只在本机浏览器向七天学堂官方接口登录，本站服务器只收到短期查询令牌，无法看到你的账号密码。</p>
         <div class="gate-msg" id="guestMsg"></div>
@@ -265,8 +273,7 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
         <button class="gate-btn" id="guestBtn" type="button">进入访客模式</button>
         <div class="gate-note">无需注册本平台账号<br>凭据仅保存在本机浏览器，不会发送给本站服务器</div>
       </section>
-      <section class="gate-card bind">
-        <span class="gate-pill">绑定模式</span>
+      <section class="gate-pane bind" id="paneBind" data-pane="bind">
         <h2>SIBH ID 登录 · 多账号</h2>
         <p class="gate-desc">登录后可绑定多个七天学堂账号，支持成绩总览、成长轨迹与分享报告；凭据用你的主密码加密，服务器只保存密文。</p>
         <ul class="gate-feats">
@@ -651,6 +658,7 @@ function guestBoxOpen(show, msg){
   var box = $('guestBox'); if(!box) return;
   var m = $('guestMsg'); if(m) m.textContent = msg || '';
   if(show){
+    switchGateTab('guest');
     var g = getGuestCred();
     if(g && $('gAccount') && !$('gAccount').value) $('gAccount').value = g.account;
     setTimeout(function(){
@@ -871,7 +879,7 @@ function api(path, opts){
     opts.body = JSON.stringify(opts.body);
   }
   return fetch(API + path, opts).then(function(r){
-    if(r.status === 401){ showGate('登录状态已失效，请重新登录'); return null; }
+    if(r.status === 401){ showGate('登录状态已失效，请重新登录', 'bind'); return null; }
     return r.json().catch(function(){ return {ok:false,msg:'响应解析失败'}; });
   }).then(function(res){
     if(res && res.vault_locked && String(path).indexOf('vault') !== 0 && path !== 'auth/me'){
@@ -891,7 +899,21 @@ function api(path, opts){
   });
 }
 
-function showGate(text){
+var gateTab = 'guest';
+function switchGateTab(tab){
+  gateTab = tab === 'bind' ? 'bind' : 'guest';
+  document.querySelectorAll('.gate-tab').forEach(function(b){
+    var on = b.getAttribute('data-tab') === gateTab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.gate-pane').forEach(function(p){
+    p.classList.toggle('active', p.getAttribute('data-pane') === gateTab);
+  });
+}
+
+function showGate(text, tab){
+  if(tab) switchGateTab(tab);
   $('gate').style.display = 'flex';
   $('app').className = 'app';
   var b = $('gateBtn');
@@ -910,7 +932,7 @@ function goLogin(){
 function boot(){
   var q = new URLSearchParams(location.search);
   var err = q.get('error');
-  if(err){ showGate('登录被取消，请重新登录'); return; }
+  if(err){ showGate('登录被取消，请重新登录', 'bind'); return; }
   if(q.get('code')){
     $('gate').style.display = 'flex';
     var b = $('gateBtn');
@@ -918,7 +940,7 @@ function boot(){
     return api('auth/callback', {method:'POST', body:{code:q.get('code'), state:q.get('state')||''}})
       .then(function(res){
         history.replaceState({}, '', location.pathname + (location.hash || ''));
-        if(!res || !res.ok){ showGate('登录失败，请重新登录'); return; }
+        if(!res || !res.ok){ showGate('登录失败，请重新登录', 'bind'); return; }
         return afterLogin();
       });
   }
@@ -1751,7 +1773,7 @@ function logout(){
     $('acctInfo').innerHTML = '';
     $('unclaimedPanel').style.display = 'none';
     $('bindPanel').style.display = '';
-    showGate('已退出访客模式');
+    showGate('已退出访客模式', 'guest');
     return;
   }
   b.disabled = true; b.textContent = '正在退出…';
@@ -1773,13 +1795,16 @@ function logout(){
     $('unclaimedPanel').style.display = 'none';
     $('bindPanel').style.display = '';
     resetLogoutLabel(b);
-    showGate('已退出登录 · 使用 SIBH ID 登录');
+    showGate('已退出登录 · 使用 SIBH ID 登录', 'bind');
   }, function(){
     resetLogoutLabel(b);
     alert('退出失败，请稍后重试');
   });
 }
 
+document.querySelectorAll('.gate-tab').forEach(function(b){
+  b.onclick = function(){ switchGateTab(b.getAttribute('data-tab')); };
+});
 $('btnBind').onclick = bind;
 $('btnUnbind').onclick = unbind;
 $('btnLogout').onclick = logout;
