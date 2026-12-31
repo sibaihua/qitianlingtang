@@ -52,6 +52,7 @@
 .hero-grade{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.96);color:var(--gc,#3348b8);font-weight:700;font-size:12.5px;padding:1px 10px 1px 8px;border-radius:9px;box-shadow:0 4px 12px -8px rgba(15,23,55,.6)}
 .hero-grade i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
 .hero-grade-x{color:rgba(255,255,255,.78);font-size:12.5px}
+.hero-rank{font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:9px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.26);color:#fff}
 .union-note{
   margin-top:12px;display:flex;align-items:flex-start;gap:10px;padding:10px 14px;
   border:1px solid var(--primary-line);background:var(--primary-soft);color:#34478f;
@@ -728,6 +729,14 @@ function renderHero(d){
     gradeHtml = '<span class="hero-grade' + gradeTone(grade) + '"><i></i>等第 ' + esc(grade) + '</span>' +
       (d.total_grade_percentile ? '<span class="hero-grade-x">校内排名比例 ' + esc(d.total_grade_percentile) + '</span>' : '');
   }
+  var rankHtml = '';
+  if(d.total_rank_start){
+    var rs = d.total_rank_start, re = d.total_rank_end || rs;
+    var rangeText = (rs === re) ? String(rs) : (rs + '–' + re);
+    var rankTip = '按校内等第比例' + (d.total_school_total ? '与总分参考 ' + d.total_school_total + ' 人' : '') + '估算，非官方名次';
+    rankHtml = '<span class="hero-rank" title="' + esc(rankTip) + '">预估排名 ' + esc(rangeText) + '</span>';
+  }
+  var scoreX = gradeHtml + rankHtml;
   var note = (d.is_union === true && d.union_notice)
     ? '<div class="union-note"><b>提示</b><span>' + esc(d.union_notice) + '</span></div>' : '';
   var art = '<svg class="hero-art" viewBox="0 0 120 96" fill="none" aria-hidden="true">' +
@@ -747,7 +756,7 @@ function renderHero(d){
     '<div class="hero-score">' +
       '<div class="hero-score-k">总分</div>' +
       '<div class="hero-score-v">' + esc(scoreText) + full + '</div>' +
-      (gradeHtml ? '<div class="hero-score-x">' + gradeHtml + '</div>' : '') +
+      (scoreX ? '<div class="hero-score-x">' + scoreX + '</div>' : '') +
     '</div>' +
   '</section>' + note;
 }

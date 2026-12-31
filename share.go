@@ -65,6 +65,9 @@ func webBuildShareSnapshot(detail map[string]any, details map[string]map[string]
 	}
 	if hideRank {
 		delete(detail, "total_grade_percentile")
+		delete(detail, "total_school_total")
+		delete(detail, "total_rank_start")
+		delete(detail, "total_rank_end")
 		delete(detail, "participant_count")
 		for _, item := range shareDetailSubjects(detail) {
 			delete(item, "grade_percentile")

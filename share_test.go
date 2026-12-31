@@ -73,6 +73,9 @@ func sampleShareInputs() (map[string]any, map[string]map[string]any, map[string]
 		"ok":                     true,
 		"student":                "示例同学",
 		"total_grade_percentile": "前 10%",
+		"total_school_total":     800,
+		"total_rank_start":       81,
+		"total_rank_end":         160,
 		"participant_count":      520,
 		"exam":                   map[string]any{"name": "月考"},
 		"detail_available":       true,
@@ -105,11 +108,10 @@ func TestShareSnapshotRedactionAllHidden(t *testing.T) {
 	if _, ok := d["student"]; ok {
 		t.Fatal("detail.student should be removed")
 	}
-	if _, ok := d["total_grade_percentile"]; ok {
-		t.Fatal("total_grade_percentile should be removed when rank hidden")
-	}
-	if _, ok := d["participant_count"]; ok {
-		t.Fatal("participant_count should be removed when rank hidden")
+	for _, k := range []string{"total_grade_percentile", "total_school_total", "total_rank_start", "total_rank_end", "participant_count"} {
+		if _, ok := d[k]; ok {
+			t.Fatalf("%s should be removed when rank hidden", k)
+		}
 	}
 	subj := d["subjects"].([]map[string]any)[0]
 	if _, ok := subj["grade_percentile"]; ok {
@@ -157,8 +159,8 @@ func TestShareSnapshotRedactionNoneHidden(t *testing.T) {
 	if d["student"] != "示例同学" {
 		t.Fatalf("student = %v", d["student"])
 	}
-	if d["total_grade_percentile"] != "前 10%" {
-		t.Fatalf("total_grade_percentile should be kept")
+	if d["total_grade_percentile"] != "前 10%" || d["total_rank_start"] != 81 || d["total_rank_end"] != 160 {
+		t.Fatalf("total rank fields should be kept: %#v", d)
 	}
 	dsubj := d["subjects"].([]map[string]any)[0]
 	if dsubj["has_card"] != true || dsubj["grade_percentile"] != "前 5%" {

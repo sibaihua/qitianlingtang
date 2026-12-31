@@ -380,6 +380,25 @@ func webBuildExamDetail(userID string, h *CommandHandler, ctx *MessageContext, e
 		if p := qtGradePercentText(asString(total["grade"])); p != "" {
 			payload["total_grade_percentile"] = p
 		}
+		// 总分预估排名：与单科同口径，校内参考人数与等第来自 SubjectGrade(总分)。
+		grade := qtCleanGrade(asString(total["grade"]))
+		var totalCount int
+		var statGrade string
+		var totalOK bool
+		_, _, _ = h.qtExecuteWithProfile(ctx, fmt.Sprintf("question_subject_grade:exam_guid=%s subject=总分", guid), func(token string, ui map[string]any) map[string]any {
+			totalCount, statGrade, totalOK = qtFetchSubjectTotal(webNewContext(userID, ""), newSevenNetClient(token), ui, target, "总分", qtSubjectCount(subjectsData))
+			return map[string]any{"getSuccess": true}
+		})
+		if grade == "" {
+			grade = qtCleanGrade(statGrade)
+		}
+		if totalOK && totalCount > 0 {
+			payload["total_school_total"] = totalCount
+			if start, end, ok := qtEstimateRankRange(grade, totalCount); ok {
+				payload["total_rank_start"] = start
+				payload["total_rank_end"] = end
+			}
+		}
 		info := asMap(subjectsData["exam_info"])
 		if publishedAt := strings.ReplaceAll(strings.TrimSpace(asString(info["queryTime"])), "/", "-"); publishedAt != "" {
 			payload["published_at"] = publishedAt
