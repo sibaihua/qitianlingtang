@@ -20,7 +20,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261231d">
+<link rel="stylesheet" href="theme.css?v=20261231e">
 <style>
 /* ---------- 布局 ---------- */
 .app{display:none;min-height:100vh}
@@ -206,38 +206,6 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
   .rows{grid-template-columns:1fr}
 }
 
-/* ---------- 零知识凭据库 ---------- */
-.gate-card.guest .gate-btn{margin-top:4px}
-.vault-mask{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(22,32,62,.42);backdrop-filter:blur(3px);overflow-y:auto}
-.vault-mask.open{display:flex}
-.vault-card{width:100%;max-width:420px;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 28px 70px rgba(20,35,80,.28);padding:24px 22px 22px;text-align:left}
-.vault-card.wide{max-width:480px}
-.vault-ico{width:46px;height:46px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.vault-ico svg{width:24px;height:24px}
-.vault-card h2{font-size:18px;font-weight:700;letter-spacing:.3px;margin:0 0 8px;color:var(--ink)}
-.vault-card .vault-hint{font-size:13px;line-height:1.75;color:var(--ink3);margin:0 0 16px}
-.vault-card .field{margin-bottom:13px}
-.vault-card .field label{font-size:12.5px;margin-bottom:5px}
-.vault-card input{height:42px;font-size:14px}
-.vault-actions{display:flex;gap:10px;margin-top:6px}
-.vault-actions .btn{flex:1;height:42px}
-.vault-acct{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:10px;background:var(--surface-2)}
-.vault-acct .va-meta{min-width:120px;flex:none}
-.vault-acct .va-acc{font-size:13.5px;font-weight:600;color:var(--ink);word-break:break-all}
-.vault-acct .va-name{font-size:12px;color:var(--ink3);margin-top:1px}
-.vault-acct input{flex:1;min-width:0;height:38px;font-size:13.5px}
-.vault-status{display:flex;align-items:flex-start;gap:12px}
-.vault-status .vs-ico{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--ok-soft);color:#0ca678}
-.vault-status .vs-ico svg{width:20px;height:20px}
-.vault-status.warn .vs-ico{background:var(--warn-soft,#fff5e0);color:#d9820b}
-.vault-status b{display:block;font-size:14px;margin-bottom:3px;color:var(--ink)}
-.vault-status span{display:block;font-size:12.5px;line-height:1.75;color:var(--ink3)}
-.vault-status .vs-actions{margin-top:13px}
-@media(max-width:560px){
-  .vault-card{padding:20px 16px 18px}
-  .vault-acct{flex-wrap:wrap}
-  .vault-acct input{flex-basis:100%}
-}
 </style>
 </head>
 <body>
@@ -245,8 +213,7 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
 <div class="gate" id="gate" style="display:none">
   <div class="gate-wrap">
     <div class="gate-brand">
-      <div class="gate-emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateI)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <h1>七天灵堂</h1>
+      <h1><svg class="gate-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateI)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>七天灵堂</span></h1>
       <p class="gate-tag">成绩查询 · 清晰记录每一步</p>
     </div>
     <div class="gate-card">
@@ -275,10 +242,10 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
       </section>
       <section class="gate-pane bind" id="paneBind" data-pane="bind">
         <h2>SIBH ID 登录 · 多账号</h2>
-        <p class="gate-desc">登录后可绑定多个七天学堂账号，支持成绩总览、成长轨迹与分享报告；凭据用你的主密码加密，服务器只保存密文。</p>
+        <p class="gate-desc">登录后可绑定多个七天学堂账号，支持成绩总览、成长轨迹与分享报告；账号密码加密保存在服务器，仅用于代你查询成绩。</p>
         <ul class="gate-feats">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>多账号随时切换，历史成绩长期保存</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>零知识主密码加密，服务器只有密文</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>多账号绑定，凭据加密保存、解绑即清除</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>单科成长轨迹与可隐藏信息的分享报告</span></li>
         </ul>
         <button class="gate-btn" id="gateBtn">使用 SIBH ID 登录</button>
@@ -404,11 +371,6 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
         <h1 class="page-title">设置</h1>
         <p class="page-desc">绑定七天学堂账号后即可查询成绩</p>
       </div>
-      <div class="panel" id="vaultPanel">
-        <div class="panel-head"><span class="panel-title">凭据保护</span>
-          <span class="panel-note" id="vaultPanelNote"></span></div>
-        <div class="panel-body" id="vaultPanelBody">加载中…</div>
-      </div>
       <div class="panel">
         <div class="panel-head"><span class="panel-title">已绑定账号</span>
           <span class="panel-note" id="acctListNote"></span></div>
@@ -440,10 +402,6 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
             <label>密码</label>
             <input type="password" id="fPassword" autocomplete="current-password" placeholder="七天学堂登录密码">
           </div>
-          <div class="field">
-            <label>主密码（用于加密凭据，至少 8 位）</label>
-            <input type="password" id="fMaster" autocomplete="new-password" placeholder="仅你知晓，不会发送到服务器">
-          </div>
           <div id="bindMsg" class="msg"></div>
           <button class="btn" id="btnBind">绑定并验证</button>
           <div class="secure-note">
@@ -453,7 +411,7 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
             </svg>
             <div>
               可添加多个七天学堂账号，绑定后随时切换。<br>
-              账号密码在浏览器用主密码（PBKDF2 + AES-256-GCM）加密后上传，服务器只保存密文，无法查看或还原；绑定验证时服务端会临时登录一次七天学堂，验证后不落盘明文。
+              账号与密码使用 AES-256-GCM 加密后保存在服务器，密钥单独存放；解除绑定即清除。
             </div>
           </div>
         </div>
@@ -498,47 +456,6 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
       <div class="ack ack-copy">原项目版权归原作者 Xuuyuan 所有（ScoreBot-Go · MIT / MagicMirror · Apache-2.0） · © 2026 七天灵堂</div>
     </div>
   </main>
-</div>
-
-<!-- 零知识凭据库：解锁 -->
-<div class="vault-mask" id="vaultUnlockMask" aria-hidden="true">
-  <div class="vault-card" role="dialog" aria-modal="true" aria-labelledby="vaultUnlockTitle">
-    <div class="vault-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg></div>
-    <h2 id="vaultUnlockTitle">解锁凭据库</h2>
-    <p class="vault-hint">七天学堂账号与密码已用你的主密码加密保存，服务器只有密文。输入主密码后在本机解密，仅在本次会话内用于查询。</p>
-    <div class="field">
-      <label for="vaultUnlockPass">主密码</label>
-      <input type="password" id="vaultUnlockPass" autocomplete="current-password" placeholder="输入主密码">
-    </div>
-    <div class="msg err" id="vaultUnlockMsg"></div>
-    <div class="vault-actions">
-      <button class="btn" id="vaultUnlockBtn" type="button">解锁</button>
-      <button class="btn ghost" id="vaultUnlockLogout" type="button">退出登录</button>
-    </div>
-  </div>
-</div>
-
-<!-- 零知识凭据库：开启（旧版凭据迁移） -->
-<div class="vault-mask" id="vaultEnableMask" aria-hidden="true">
-  <div class="vault-card wide" role="dialog" aria-modal="true" aria-labelledby="vaultEnableTitle">
-    <div class="vault-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-    <h2 id="vaultEnableTitle">开启零知识保护</h2>
-    <p class="vault-hint">设置一个仅你知晓的主密码，浏览器会用它加密七天学堂账号密码后上传，服务器只保存密文，无法查看或还原。主密码不会上传、无法找回，忘记后需要删除并重新绑定账号。</p>
-    <div id="vaultEnableAccounts"></div>
-    <div class="field">
-      <label for="vaultNewPass">设置主密码（至少 8 位）</label>
-      <input type="password" id="vaultNewPass" autocomplete="new-password" placeholder="设置主密码">
-    </div>
-    <div class="field">
-      <label for="vaultNewPass2">确认主密码</label>
-      <input type="password" id="vaultNewPass2" autocomplete="new-password" placeholder="再次输入主密码">
-    </div>
-    <div class="msg err" id="vaultEnableMsg"></div>
-    <div class="vault-actions">
-      <button class="btn" id="vaultEnableBtn" type="button">加密并开启</button>
-      <button class="btn ghost" id="vaultEnableCancel" type="button">取消</button>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -692,182 +609,6 @@ function guestLoginSubmit(){
   });
 }
 
-/* ---------- 零知识凭据库：WebCrypto 客户端加密 / 解密 ---------- */
-var vaultEnabled = false, vaultLocked = false;
-var vaultPass = null; // 主密码只保存在页面内存中，不写入本地存储、不发送给服务器
-var lastProfile = null;
-var vaultEnableAccounts = [];
-var VAULT_ITER = 210000;
-function vaultSupported(){ return !!(window.crypto && window.crypto.subtle && window.TextEncoder); }
-function vaultB64ToBuf(s){
-  var bin = atob(String(s || ''));
-  var out = new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-function vaultBufToB64(buf){
-  var bytes = new Uint8Array(buf), s = '';
-  for(var i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
-  return btoa(s);
-}
-function vaultRandomBytes(n){ var a = new Uint8Array(n); window.crypto.getRandomValues(a); return a; }
-function vaultDeriveKey(pass, salt, iter){
-  var enc = new TextEncoder();
-  return window.crypto.subtle.importKey('raw', enc.encode(String(pass)), 'PBKDF2', false, ['deriveKey']).then(function(base){
-    return window.crypto.subtle.deriveKey(
-      {name:'PBKDF2', salt:salt, iterations:iter||VAULT_ITER, hash:'SHA-256'},
-      base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
-  });
-}
-function vaultEncryptSecret(pass, obj){
-  if(!vaultSupported()) return Promise.reject(new Error('当前浏览器不支持本地加密（需要 HTTPS 环境）'));
-  var salt = vaultRandomBytes(16), iv = vaultRandomBytes(12);
-  var enc = new TextEncoder();
-  return vaultDeriveKey(pass, salt, VAULT_ITER).then(function(key){
-    return window.crypto.subtle.encrypt({name:'AES-GCM', iv:iv, tagLength:128}, key, enc.encode(JSON.stringify(obj)));
-  }).then(function(ct){
-    return {v:1, kdf:'PBKDF2-SHA256', iter:VAULT_ITER, salt:vaultBufToB64(salt), nonce:vaultBufToB64(iv), ct:vaultBufToB64(ct)};
-  });
-}
-function vaultDecryptSecret(pass, blob){
-  if(!vaultSupported()) return Promise.reject(new Error('当前浏览器不支持本地解密（需要 HTTPS 环境）'));
-  if(!blob || !blob.salt || !blob.nonce || !blob.ct) return Promise.reject(new Error('密文格式无效'));
-  var salt = vaultB64ToBuf(blob.salt), iv = vaultB64ToBuf(blob.nonce), ct = vaultB64ToBuf(blob.ct);
-  var dec = new TextDecoder();
-  return vaultDeriveKey(pass, salt, parseInt(blob.iter, 10) || VAULT_ITER).then(function(key){
-    return window.crypto.subtle.decrypt({name:'AES-GCM', iv:iv, tagLength:128}, key, ct);
-  }).then(function(plain){
-    return JSON.parse(dec.decode(plain));
-  });
-}
-function vaultDecryptAll(pass){
-  return api('vault', {method:'GET'}).then(function(res){
-    if(!res || !res.ok) throw new Error((res && res.msg) || '读取凭据库失败');
-    if(!res.enabled) throw new Error('尚未开启零知识保护');
-    var accounts = res.accounts || [];
-    if(!accounts.length) throw new Error('凭据库中没有账号');
-    return accounts.reduce(function(chain, a){
-      return chain.then(function(map){
-        return vaultDecryptSecret(pass, a.vault).then(function(obj){
-          if(!obj || !obj.zh || !obj.pw) throw new Error('密文内容无效');
-          map[a.id] = {zh: String(obj.zh), pw: String(obj.pw)};
-          return map;
-        });
-      });
-    }, Promise.resolve({}));
-  });
-}
-function openVaultUnlock(){
-  if(!$('vaultUnlockMask')) return;
-  vaultLocked = true;
-  $('vaultUnlockMask').classList.add('open');
-  $('vaultUnlockMask').setAttribute('aria-hidden', 'false');
-  $('vaultUnlockPass').value = '';
-  $('vaultUnlockMsg').textContent = '';
-  setTimeout(function(){ try{ $('vaultUnlockPass').focus(); }catch(e){} }, 40);
-}
-function closeVaultUnlock(){
-  vaultLocked = false;
-  $('vaultUnlockMask').classList.remove('open');
-  $('vaultUnlockMask').setAttribute('aria-hidden', 'true');
-}
-function vaultUnlockSubmit(){
-  var pass = $('vaultUnlockPass').value;
-  var msg = $('vaultUnlockMsg'); msg.textContent = '';
-  if(!pass){ msg.textContent = '请输入主密码'; return; }
-  if(!vaultSupported()){ msg.textContent = '当前浏览器不支持本地解密，请更换现代浏览器或使用 HTTPS 访问'; return; }
-  var btn = $('vaultUnlockBtn'); btn.disabled = true; btn.textContent = '正在本机解密…';
-  vaultDecryptAll(pass).then(function(creds){
-    return api('vault/unlock', {method:'POST', body:{accounts: creds}});
-  }).then(function(res){
-    btn.disabled = false; btn.textContent = '解锁';
-    if(!res || !res.ok){
-      msg.textContent = (res && res.msg) || '解锁失败，请重试';
-      return;
-    }
-    vaultPass = pass;
-    closeVaultUnlock();
-    return api('auth/me').then(function(r){
-      if(r && r.logged_in) return afterLogin(r);
-      msg.textContent = '解锁成功，但加载账号失败，请刷新页面重试';
-    });
-  }, function(err){
-    btn.disabled = false; btn.textContent = '解锁';
-    msg.textContent = (err && err.name === 'OperationError') ? '主密码错误，无法解密凭据' : ((err && err.message) || '本机解密失败');
-    try{ $('vaultUnlockPass').select(); }catch(e){}
-  });
-}
-function vaultLock(){
-  api('vault/lock', {method:'POST'}).then(function(res){
-    if(!res || !res.ok) return;
-    vaultPass = null; vaultLocked = true;
-    openVaultUnlock();
-  });
-}
-function openVaultEnable(){
-  if(!vaultSupported()){ alert('当前浏览器不支持本地加密（需要 HTTPS 环境）'); return; }
-  if(!lastProfile || !lastProfile.accounts || !lastProfile.accounts.length){ alert('没有可保护的账号'); return; }
-  vaultEnableAccounts = lastProfile.accounts.map(function(a){
-    return {id:a.id, account:a.account, name:a.name || ''};
-  });
-  var box = $('vaultEnableAccounts');
-  box.innerHTML = vaultEnableAccounts.map(function(a, i){
-    return '<div class="vault-acct"><div class="va-meta"><div class="va-acc">' + esc(a.account || '—') + '</div>' +
-      '<div class="va-name">' + esc(a.name || '七天学堂账号') + '</div></div>' +
-      '<input type="password" data-idx="' + i + '" autocomplete="current-password" placeholder="重新输入该账号的七天学堂密码"></div>';
-  }).join('');
-  $('vaultNewPass').value = ''; $('vaultNewPass2').value = ''; $('vaultEnableMsg').textContent = '';
-  $('vaultEnableMask').classList.add('open');
-  $('vaultEnableMask').setAttribute('aria-hidden', 'false');
-  setTimeout(function(){ var first = box.querySelector('input'); if(first) first.focus(); }, 40);
-}
-function closeVaultEnable(){
-  $('vaultEnableMask').classList.remove('open');
-  $('vaultEnableMask').setAttribute('aria-hidden', 'true');
-  var box = $('vaultEnableAccounts'); if(box) box.innerHTML = '';
-  $('vaultNewPass').value = ''; $('vaultNewPass2').value = ''; $('vaultEnableMsg').textContent = '';
-  vaultEnableAccounts = [];
-}
-function vaultEnableSubmit(){
-  var pass = $('vaultNewPass').value, pass2 = $('vaultNewPass2').value;
-  var msg = $('vaultEnableMsg'); msg.textContent = '';
-  if(!vaultSupported()){ msg.textContent = '当前浏览器不支持本地加密'; return; }
-  if(pass.length < 8){ msg.textContent = '主密码至少需要 8 位'; return; }
-  if(pass !== pass2){ msg.textContent = '两次输入的主密码不一致'; return; }
-  var inputs = $('vaultEnableAccounts').querySelectorAll('input');
-  var items = [];
-  for(var i=0;i<vaultEnableAccounts.length;i++){
-    var a = vaultEnableAccounts[i];
-    var input = null;
-    for(var j=0;j<inputs.length;j++){ if(parseInt(inputs[j].getAttribute('data-idx'), 10) === i) input = inputs[j]; }
-    var pwd = input ? input.value.trim() : '';
-    if(!a.account){ msg.textContent = '账号信息不完整，请刷新页面后重试'; return; }
-    if(!pwd){ msg.textContent = '请为账号 ' + a.account + ' 输入七天学堂密码'; return; }
-    items.push({id:a.id, account:a.account, password:pwd});
-  }
-  var btn = $('vaultEnableBtn'); btn.disabled = true; btn.textContent = '正在本机加密…';
-  items.reduce(function(chain, it){
-    return chain.then(function(){
-      return vaultEncryptSecret(pass, {zh: it.account, pw: it.password}).then(function(blob){ it.vault = blob; });
-    });
-  }, Promise.resolve()).then(function(){
-    return api('vault/enable', {method:'POST', body:{items: items}});
-  }).then(function(res){
-    btn.disabled = false; btn.textContent = '加密并开启';
-    if(!res || !res.ok){ msg.textContent = (res && res.msg) || '开启失败，请重试'; return; }
-    vaultPass = pass;
-    vaultEnabled = true; vaultLocked = false;
-    closeVaultEnable();
-    if(me){ me.vault_enabled = true; me.vault_locked = false; }
-    loadSettings();
-    $('acctMsg').className = 'msg';
-    $('acctMsg').textContent = '已开启零知识保护：服务器上只保存密文，无法查看你的七天学堂账号密码';
-  }, function(err){
-    btn.disabled = false; btn.textContent = '加密并开启';
-    msg.textContent = (err && err.message) || '本机加密失败';
-  });
-}
-
 function api(path, opts){
   opts = opts || {};
   opts.credentials = 'same-origin';
@@ -882,10 +623,6 @@ function api(path, opts){
     if(r.status === 401){ showGate('登录状态已失效，请重新登录', 'bind'); return null; }
     return r.json().catch(function(){ return {ok:false,msg:'响应解析失败'}; });
   }).then(function(res){
-    if(res && res.vault_locked && String(path).indexOf('vault') !== 0 && path !== 'auth/me'){
-      openVaultUnlock();
-      return null;
-    }
     if(res && res.ok === false && res.msg && res.msg.indexOf('访客登录状态已过期') >= 0 && !opts._guestRetry){
       return refreshGuestToken().then(function(ok){
         if(!ok) return res;
@@ -974,14 +711,6 @@ function afterLogin(res){
   return (res ? Promise.resolve(res) : api('auth/me')).then(function(r){
     if(!r || !r.logged_in){ location.href = API + 'auth/login'; return; }
     me = r;
-    vaultEnabled = !!r.vault_enabled;
-    vaultLocked = !!r.vault_locked;
-    if(r.vault_locked){
-      $('gate').style.display = 'none';
-      $('app').className = 'app';
-      openVaultUnlock();
-      return;
-    }
     $('gate').style.display = 'none';
     $('app').className = 'app ready';
     try{
@@ -1546,50 +1275,10 @@ function deleteAccount(id, label, isCurrent){
   });
 }
 
-function renderVaultPanel(res){
-  var box = $('vaultPanelBody'), note = $('vaultPanelNote');
-  if(!box) return;
-  if(res.guest){
-    $('vaultPanel').style.display = 'none';
-    return;
-  }
-  $('vaultPanel').style.display = '';
-  if(res.vault_enabled){
-    note.textContent = '已开启';
-    box.innerHTML =
-      '<div class="vault-status">' +
-        '<div class="vs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>' +
-        '<div><b>零知识保护已开启</b><span>七天学堂账号密码在浏览器用主密码加密后保存，服务器只持有密文，无法查看或还原。主密码仅在本机解密，解锁凭据只保留在服务器内存中。</span>' +
-        '<div class="vs-actions"><button class="btn ghost sm" id="btnVaultLock">立即锁定</button></div></div>' +
-      '</div>';
-    var lockBtn = $('btnVaultLock');
-    if(lockBtn) lockBtn.onclick = vaultLock;
-  }else if(res.bound){
-    note.textContent = '未开启';
-    box.innerHTML =
-      '<div class="vault-status warn">' +
-        '<div class="vs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>' +
-        '<div><b>当前凭据仍由服务器密钥加密</b><span>服务器拥有者持有密钥，理论上可以解密查看。开启零知识保护后，服务器只保存用你主密码加密的密文，需要重新输入各账号的七天学堂密码完成加密迁移。</span>' +
-        '<div class="vs-actions"><button class="btn sm" id="btnVaultEnable">开启零知识保护</button></div></div>' +
-      '</div>';
-    var enableBtn = $('btnVaultEnable');
-    if(enableBtn) enableBtn.onclick = openVaultEnable;
-  }else{
-    note.textContent = '绑定即开启';
-    box.innerHTML =
-      '<div class="vault-status">' +
-        '<div class="vs-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>' +
-        '<div><b>绑定账号即启用零知识保护</b><span>在下方绑定账号时需要设置主密码，账号密码会在浏览器加密后上传，服务器只保存密文。</span></div>' +
-      '</div>';
-  }
-}
-
 function loadSettings(){
   settingsLoaded = true;
   api('profile').then(function(res){
     if(!res) return;
-    lastProfile = res;
-    renderVaultPanel(res);
     if(res.guest){
       var gg = getGuestCred();
       var gacc = (gg && gg.account) || res.account || '—';
@@ -1654,57 +1343,28 @@ function guestChangeAccount(){
   guestBoxOpen(true, '');
 }
 
-function verifyVaultMaster(pass){
-  return api('vault', {method:'GET'}).then(function(res){
-    if(!res || !res.ok) throw new Error((res && res.msg) || '读取凭据库失败');
-    if(!res.enabled || !res.accounts || !res.accounts.length) return true;
-    return vaultDecryptSecret(pass, res.accounts[0].vault).then(function(){ return true; }, function(){
-      throw new Error('主密码不正确（需与已设置的主密码一致）');
-    });
-  });
-}
-
 function bind(){
   var acc = $('fAccount').value.trim(), pw = $('fPassword').value.trim();
-  var master = $('fMaster').value;
   var box = $('bindMsg');
   box.className = 'msg'; box.textContent = '';
   if(!acc || !pw){ box.className = 'msg err'; box.textContent = '请填写账号和密码'; return; }
-  if(!vaultSupported()){ box.className = 'msg err'; box.textContent = '当前浏览器不支持本地加密，请使用 HTTPS 在现代浏览器中打开'; return; }
-  if(!master && vaultEnabled && vaultPass) master = vaultPass;
-  if(!master){ box.className = 'msg err'; box.textContent = '请设置主密码（至少 8 位），用于加密凭据'; return; }
-  if(master.length < 8){ box.className = 'msg err'; box.textContent = '主密码至少需要 8 位'; return; }
   var btn = $('btnBind');
-  btn.disabled = true; btn.textContent = '正在本机加密…';
-  var needVerify = vaultEnabled && master !== vaultPass;
-  (needVerify ? verifyVaultMaster(master) : Promise.resolve(true)).then(function(){
-    return vaultEncryptSecret(master, {zh: acc, pw: pw});
-  }).then(function(blob){
-    btn.textContent = '正在验证…';
-    return api('bind', {method:'POST', body:{platform:'4', account:acc, password:pw, vault:blob}});
-  }).then(function(res){
-    btn.disabled = false; btn.textContent = '绑定并验证';
-    if(!res) return;
-    if(!res.ok){ box.className = 'msg err'; box.textContent = res.msg || '绑定失败'; return; }
-    box.className = 'msg';
-    box.textContent = '绑定成功：' + (res.name || '') + (res.school ? ' · ' + res.school : '');
-    vaultPass = master;
-    vaultEnabled = true; vaultLocked = false;
-    $('fPassword').value = '';
-    $('fMaster').value = '';
-    me.bound = true;
-    me.mode = 'qt';
-    me.vault_enabled = true;
-    me.vault_locked = false;
-    resetGrowth();
-    loadSettings();
-    loadExams();
-    loadUnclaimed();
-  }, function(err){
-    btn.disabled = false; btn.textContent = '绑定并验证';
-    box.className = 'msg err';
-    box.textContent = (err && err.message) || '绑定失败，请稍后重试';
-  });
+  btn.disabled = true; btn.textContent = '正在验证…';
+  api('bind', {method:'POST', body:{platform:'4', account:acc, password:pw}})
+    .then(function(res){
+      btn.disabled = false; btn.textContent = '绑定并验证';
+      if(!res) return;
+      if(!res.ok){ box.className = 'msg err'; box.textContent = res.msg || '绑定失败'; return; }
+      box.className = 'msg';
+      box.textContent = '绑定成功：' + (res.name || '') + (res.school ? ' · ' + res.school : '');
+      $('fPassword').value = '';
+      me.bound = true;
+      me.mode = 'qt';
+      resetGrowth();
+      loadSettings();
+      loadExams();
+      loadUnclaimed();
+    });
 }
 
 function unbind(){
@@ -1780,7 +1440,6 @@ function logout(){
   api('auth/logout', {method:'POST'}).then(function(){
     // 退出后回到本站登录页，不自动跳转单点登录地址
     me = null; exams = [];
-    vaultPass = null; vaultEnabled = false; vaultLocked = false; lastProfile = null;
     settingsLoaded = false; unclaimedLoaded = false;
     resetGrowth();
     history.replaceState({}, '', location.pathname);
@@ -1815,24 +1474,6 @@ $('gPassword').addEventListener('keydown', function(e){
 $('gAccount').addEventListener('keydown', function(e){
   if(e.key === 'Enter'){ e.preventDefault(); $('gPassword').focus(); }
 });
-if($('vaultUnlockBtn')) $('vaultUnlockBtn').onclick = vaultUnlockSubmit;
-if($('vaultUnlockPass')) $('vaultUnlockPass').addEventListener('keydown', function(e){
-  if(e.key === 'Enter'){ e.preventDefault(); vaultUnlockSubmit(); }
-});
-if($('vaultUnlockLogout')) $('vaultUnlockLogout').onclick = function(){
-  closeVaultUnlock();
-  vaultPass = null;
-  logout();
-};
-if($('vaultEnableBtn')) $('vaultEnableBtn').onclick = vaultEnableSubmit;
-if($('vaultEnableCancel')) $('vaultEnableCancel').onclick = closeVaultEnable;
-if($('vaultNewPass')) $('vaultNewPass').addEventListener('keydown', function(e){
-  if(e.key === 'Enter'){ e.preventDefault(); $('vaultNewPass2').focus(); }
-});
-if($('vaultNewPass2')) $('vaultNewPass2').addEventListener('keydown', function(e){
-  if(e.key === 'Enter'){ e.preventDefault(); vaultEnableSubmit(); }
-});
-
 boot();
 </script>
 </body>

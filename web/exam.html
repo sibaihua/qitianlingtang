@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/theme.css?v=20261231d">
+<link rel="stylesheet" href="/theme.css?v=20261231e">
 <style>
 /* ---------- 顶栏 ---------- */
 .topbar{
@@ -254,8 +254,7 @@
 <div class="gate" id="gate" style="display:none">
   <div class="gate-wrap">
     <div class="gate-brand">
-      <div class="gate-emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateE)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <h1>七天灵堂</h1>
+      <h1><svg class="gate-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgGateE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#6b8afd"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgGateE)"/><path d="M17 18H47L29 49" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>七天灵堂</span></h1>
       <p class="gate-tag">成绩查询 · 清晰记录每一步</p>
     </div>
     <div class="gate-card">
@@ -284,10 +283,10 @@
       </section>
       <section class="gate-pane bind" id="paneBind" data-pane="bind">
         <h2>SIBH ID 登录 · 多账号</h2>
-        <p class="gate-desc">登录后可绑定多个七天学堂账号，支持成绩总览、成长轨迹与分享报告；凭据用你的主密码加密，服务器只保存密文。</p>
+        <p class="gate-desc">登录后可绑定多个七天学堂账号，支持成绩总览、成长轨迹与分享报告；账号密码加密保存在服务器，仅用于代你查询成绩。</p>
         <ul class="gate-feats">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>多账号随时切换，历史成绩长期保存</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>零知识主密码加密，服务器只有密文</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>多账号绑定，凭据加密保存、解绑即清除</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>单科成长轨迹与可隐藏信息的分享报告</span></li>
         </ul>
         <button class="gate-btn" id="gateBtn">使用 SIBH ID 登录</button>
@@ -596,10 +595,6 @@ function api(path, opts){
     if(r.status === 401){ showGate('登录状态已失效，请重新登录', 'bind'); return null; }
     return r.json().catch(function(){ return {ok:false,msg:'响应解析失败'}; });
   }).then(function(res){
-    if(res && res.vault_locked){
-      location.href = '/#overview';
-      return null;
-    }
     if(res && res.ok === false && res.msg && res.msg.indexOf('访客登录状态已过期') >= 0 && !opts._guestRetry){
       return refreshGuestToken().then(function(ok){
         if(!ok) return res;
@@ -660,7 +655,6 @@ function boot(){
   if(!GUID){ $('topbar').style.display = ''; showFatal('缺少考试标识', '请从考试列表或成绩总览进入某场考试。'); return; }
   api('auth/me').then(function(res){
     if(!res){ showGate(); return; }
-    if(res.vault_locked){ location.href = '/#overview'; return; }
     if(!res.logged_in){
       if(getGuestCred() && res.guest_error && res.guest_error.indexOf('访客登录状态已过期') >= 0){
         return refreshGuestToken().then(function(ok){

@@ -113,7 +113,7 @@ func opView(userKey string) map[string]any {
 	if isGuestUserKey(userKey) {
 		return guestStore.ViewUser(userKey)
 	}
-	return vaultApplyOverlay(userKey, decryptUserAfterRead(dataStore.ViewUser(userKey)))
+	return decryptUserAfterRead(dataStore.ViewUser(userKey))
 }
 func opNew(userKey string) {
 	if isGuestUserKey(userKey) {
@@ -127,8 +127,7 @@ func opWrite(userKey string, data map[string]any) {
 		guestStore.WriteUser(userKey, data)
 		return
 	}
-	vaultHandleWrite(userKey, data)
-	dataStore.WriteUser(userKey, cloneUserForWrite(userKey, data))
+	dataStore.WriteUser(userKey, cloneUserForWrite(data))
 }
 func opDelete(userKey string) {
 	if isGuestUserKey(userKey) {

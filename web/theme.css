@@ -39,55 +39,41 @@ button{font-family:inherit;font-size:inherit;cursor:pointer}
 /* ---------- 登录页（单卡片 · 访客 / 绑定切换） ---------- */
 .gate{
   position:fixed;inset:0;z-index:99;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px 44px;
-  background:
-    radial-gradient(920px 480px at 12% -8%, #e6eeff 0%, rgba(230,238,255,0) 62%),
-    radial-gradient(820px 460px at 96% 104%, #e0f6ee 0%, rgba(224,246,238,0) 60%),
-    linear-gradient(180deg, #fcfdff 0%, #f3f6fe 100%);
-  overflow-y:auto;
+  background:#f5f7fb;overflow-y:auto;
 }
-.gate-wrap{width:100%;max-width:440px;margin:auto}
-.gate-brand{text-align:center;margin-bottom:26px}
-.gate-emblem{
-  width:64px;height:64px;margin:0 auto 16px;border-radius:18px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(150deg,#3b5bdb,#5b7bff);
-  box-shadow:0 16px 32px -12px rgba(59,91,219,.55), inset 0 1px 0 rgba(255,255,255,.28);
-}
-.gate-emblem svg{width:38px;height:38px;display:block}
-.gate-brand h1{font-size:32px;font-weight:700;letter-spacing:6px;text-indent:6px;margin:0 0 8px;color:var(--ink)}
-.gate-brand .gate-tag{margin:0;color:var(--ink2);font-size:14px;letter-spacing:1.2px}
+.gate-wrap{width:100%;max-width:460px;margin:auto}
+.gate-brand{text-align:center;margin-bottom:28px}
+.gate-brand h1{display:flex;align-items:center;justify-content:center;gap:12px;font-size:34px;font-weight:700;letter-spacing:6px;text-indent:6px;margin:0 0 9px;color:var(--ink);line-height:1.25}
+.gate-logo{width:44px;height:44px;flex:none;display:block}
+.gate-brand .gate-tag{margin:0;color:var(--ink3);font-size:14px;letter-spacing:1.2px}
 .gate-card{
-  background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);border-radius:24px;
-  padding:28px 28px 26px;
-  box-shadow:0 30px 70px -34px rgba(27,35,64,.4), 0 2px 6px rgba(27,35,64,.04), 0 0 0 1px rgba(27,35,64,.04);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:30px 30px 28px;box-shadow:0 10px 30px -22px rgba(27,35,64,.3);
 }
-.gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:24px;background:#eef2fa;border-radius:14px}
+.gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:24px;background:#f1f3f8;border-radius:10px}
 .gate-tab{
-  display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border:none;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border:none;border-radius:7px;
   background:transparent;color:var(--ink2);font-size:14px;font-weight:600;letter-spacing:.3px;
   transition:background .15s,color .15s,box-shadow .15s;
 }
 .gate-tab svg{width:16px;height:16px;flex:none}
 .gate-tab:hover{color:var(--ink)}
-.gate-tab.active{background:#fff;color:var(--primary-dark);box-shadow:0 4px 12px -4px rgba(27,35,64,.25), 0 1px 2px rgba(27,35,64,.06)}
-.gate-tab[data-tab="guest"].active{color:#087f5b}
+.gate-tab.active{background:#fff;color:var(--primary-dark);box-shadow:0 1px 3px rgba(27,35,64,.14)}
 .gate-pane{display:none}
-.gate-pane.active{display:block;animation:gateIn .22s ease}
-@keyframes gateIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gate-pane.active{display:block;animation:gateIn .18s ease}
+@keyframes gateIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .gate-pane h2{font-size:20px;font-weight:700;letter-spacing:.3px;margin:0 0 8px;color:var(--ink)}
 .gate-desc{font-size:13.5px;line-height:1.8;color:var(--ink3);margin:0 0 18px}
 .gate-card .field{margin-bottom:14px}
 .gate-card .field label{font-size:12.5px;margin-bottom:6px}
-.gate-card input{height:46px;font-size:14.5px;border-radius:11px;padding:0 13px}
+.gate-card input{height:46px;font-size:14.5px;border-radius:10px;padding:0 13px}
 .gate-btn{
-  width:100%;height:48px;border:1px solid var(--primary);background:linear-gradient(135deg,#3b5bdb,#5b7bff);color:#fff;
-  border-radius:12px;font-size:15.5px;font-weight:600;letter-spacing:.5px;margin-top:6px;
-  box-shadow:0 12px 24px -12px rgba(59,91,219,.55);transition:opacity .15s,transform .1s,box-shadow .15s;
+  width:100%;height:48px;border:1px solid var(--primary);background:var(--primary);color:#fff;
+  border-radius:10px;font-size:15.5px;font-weight:600;letter-spacing:.5px;margin-top:6px;
+  transition:opacity .15s,background .15s;
 }
-.gate-btn:hover{opacity:.94}
-.gate-btn:active{transform:translateY(1px)}
-.gate-btn:disabled{opacity:.5;cursor:default;box-shadow:none}
-.gate-pane.guest .gate-btn{background:linear-gradient(135deg,#0ca678,#14b88a);border-color:#0ca678;box-shadow:0 12px 24px -12px rgba(12,166,120,.5)}
+.gate-btn:hover{opacity:.92;background:var(--primary-dark);border-color:var(--primary-dark)}
+.gate-btn:disabled{opacity:.5;cursor:default}
 .gate-card .gate-note{margin-top:16px;font-size:12.5px;text-align:center;color:var(--ink3);line-height:1.75}
 .gate-feats{list-style:none;padding:0;margin:2px 0 20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:var(--ink2)}
 .gate-feats li{display:flex;align-items:flex-start;gap:9px;line-height:1.6}
@@ -98,11 +84,10 @@ button{font-family:inherit;font-size:inherit;cursor:pointer}
 @media(max-width:520px){
   .gate{padding:26px 16px 30px}
   .gate-brand{margin-bottom:20px}
-  .gate-emblem{width:56px;height:56px;border-radius:16px;margin-bottom:12px}
-  .gate-emblem svg{width:33px;height:33px}
-  .gate-brand h1{font-size:27px;letter-spacing:5px;text-indent:5px}
+  .gate-brand h1{font-size:28px;letter-spacing:5px;text-indent:5px;gap:10px}
+  .gate-logo{width:34px;height:34px}
   .gate-brand .gate-tag{font-size:13px;letter-spacing:.8px}
-  .gate-card{padding:22px 18px 20px;border-radius:21px}
+  .gate-card{padding:24px 18px 22px}
   .gate-pane h2{font-size:18px}
   .gate-tabs{margin-bottom:20px}
   .gate-tab{height:40px;font-size:13.5px}
@@ -186,8 +171,5 @@ details.sect[open] summary::before{transform:rotate(90deg)}
 .dist thead th{background:transparent;padding:7px 8px;color:var(--ink3);font-weight:500}
 
 @media(max-width:760px){
-  .gate{padding:18px 12px 30px}
   .gate-brand{margin-bottom:18px}
-  .gate-grid{grid-template-columns:1fr;gap:14px}
-  .gate-card{padding:22px 18px}
 }

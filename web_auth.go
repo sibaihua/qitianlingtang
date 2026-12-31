@@ -414,27 +414,21 @@ func handleAuthMe(w http.ResponseWriter, r *http.Request) {
 	}
 	profile := opView(uid)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"ok":            true,
-		"logged_in":     true,
-		"user_id":       uid,
-		"email":         asString(profile["oauth_email"]),
-		"nickname":      asString(profile["oauth_nickname"]),
-		"bound":         asString(profile["mode"]) != "",
-		"mode":          asString(profile["mode"]),
-		"account":       webProfileAccount(profile),
-		"name":          asString(profile["name"]),
-		"school":        asString(profile["school"]),
-		"grade":         asString(profile["grade"]),
-		"vault_enabled": vaultEnabled(profile),
-		"vault_locked":  profile["vault_locked"] == true,
+		"ok":        true,
+		"logged_in": true,
+		"user_id":   uid,
+		"email":     asString(profile["oauth_email"]),
+		"nickname":  asString(profile["oauth_nickname"]),
+		"bound":     asString(profile["mode"]) != "",
+		"mode":      asString(profile["mode"]),
+		"account":   asString(profile["zh"]),
+		"name":      asString(profile["name"]),
+		"school":    asString(profile["school"]),
 	})
 }
 
 func handleAuthLogout(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	if uid := sessionUserID(r); uid != "" {
-		vaultLockSession(uid)
-	}
 	clearAuthCookie(w, r, sessionCookieName)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

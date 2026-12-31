@@ -79,12 +79,6 @@ func (h *CommandHandler) requireAuth(ctx *MessageContext) (bool, string) {
 		})
 		return false, messageNotBindedAccount
 	}
-	if userdata["vault_locked"] == true {
-		logCommandTrace(ctx, "auth.failed", map[string]any{
-			"reason": "vault_locked",
-		})
-		return false, "* 错误: 凭据库已锁定，请先输入主密码解锁。"
-	}
 	h.userdata = userdata
 	return true, ""
 }
