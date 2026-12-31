@@ -113,6 +113,10 @@ func webAttachExamGrades(ctx *MessageContext, h *CommandHandler, userID string, 
 						}
 						continue
 					}
+					// 同一份 ScoreReport(总分) 的 km_list 已包含各科等第，顺手写入成长轨迹缓存。
+					if subs := qtExamSubjectGradesFromReport(res); len(subs) > 0 {
+						qtExamSubjectCachePut(job.key, subs, time.Now())
+					}
 					info := asMap(asMap(res["data"])["km_info"])
 					grade := strings.ToUpper(strings.TrimSpace(asString(info["grade"])))
 					if grade == "" || grade == "-" || grade == "—" {

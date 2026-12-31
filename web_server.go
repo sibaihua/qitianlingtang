@@ -66,6 +66,7 @@ func runWebServer(ctx context.Context) error {
 		mux.HandleFunc(p+"guest/login", handleWebGuestLogin)
 		mux.HandleFunc(p+"profile", handleWebProfile)
 		mux.HandleFunc(p+"exams", handleWebExams)
+		mux.HandleFunc(p+"growth", handleWebGrowth)
 		mux.HandleFunc(p+"exam/detail", handleWebExamDetail)
 		mux.HandleFunc(p+"exam/subject", handleWebExamSubject)
 		mux.HandleFunc(p+"share/create", handleWebShareCreate)

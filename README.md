@@ -37,6 +37,7 @@ Web 版把原来的机器人命令流改成一个网页应用：浏览器里登�
 - **多账号并存**：同一 OAuth 账户可保存多个七天学堂账号，一键切换，不会丢号
 - **仅支持七天学堂**：Web 版只保留七天学堂（七天网络）查分平台，不再提供其它平台绑定入口
 - **成绩总览**：考试场次、最近得分（含涨跌）、最高分、平均分四个统计卡；趋势图以等第（A–E）为依据，按等第分带着色
+- **成长轨迹**：按单科汇总历次考试的等第变化（语文 / 数学 / 英语 / 物理 / 化学 / 生物 / 政治 / 历史 / 地理）；顶部科目标签显示最近等第与较上次升降，切换科目查看等第分带折线图、最近等第、升降档数、最高等第与记录场次，点击圆点可进入该场考试详情
 - **考试记录**：列出全部考试与等第；未认领考试区域高度收窄，可一键认领
 - **考试详情**（`exam.html`）：科目卡片按等第着色；3 科及以上时展示科目雷达图（按等第换算）；单科抽屉展示答题卡原扫描图 / 水印版、原卷、作文与选项 / 得分区间分布，答题卡与试卷为横版卡片
 - **分享报告**：考试详情页「分享报告」可生成只读分享链接（`/s/<id>`，7 天有效，免登录查看）。生成时可分别隐藏：个人信息（姓名 / 学校 / 年级 / 班级）、答题卡与试卷（答题卡扫描图、原卷、作文作答图片）、排名与人数（排名比例、预估排名、参考人数）；勾选隐藏的内容在服务端直接丢弃，不写入分享快照
@@ -53,11 +54,12 @@ guest_store.go     访客内存存储与过期清理（不落盘）
 web_api.go         业务接口：exams / exam/detail / exam/subject / profile / bind / unbind / switch / claim
 share.go           分享报告：生成脱敏快照（share/create）与公开读取（share/view）
 share_store.go     分享快照存储（shares.json，0600、7 天过期、上限 500 条）
-web_grades.go      总分等第补齐（并发 + 缓存）
+web_grades.go      总分等第补齐（并发 + 缓存，顺带缓存各科等第）
+web_growth.go      成长轨迹：单科等第轨迹汇总与缓存（growth）
 web_exam_extra.go  等第换算、选项 / 得分区间分组
 cred_crypto.go     凭据 AES-256-GCM 加解密
 web_chat.go        WebChatSender：把原命令输出收集成 JSON 给前端
-web/index.html     首页（总览 / 考试记录 / 设置），原生 HTML/CSS/JS
+web/index.html     首页（总览 / 成长轨迹 / 考试记录 / 设置），原生 HTML/CSS/JS
 web/exam.html      考试详情页（雷达图 / 科目 / 抽屉）
 web/theme.css      共享样式
 web/logo.svg       独立 Logo（SVG，可直接外链）
@@ -131,6 +133,7 @@ cp web/index.html web/exam.html web/theme.css web/favicon* <站点根目录>/
 | GET | `profile` | 当前绑定信息 + 已保存账号列表 |
 | POST | `bind` / `unbind` / `switch` | 绑定 / 解绑 / 切换七天学堂账号（仅 OAuth 账户） |
 | GET | `exams` | 考试列表（含总分等第） |
+| GET | `growth` | 成长轨迹：按科目返回历次考试等第（时间升序） |
 | GET | `exam/detail?guid=` | 单场考试与科目明细 |
 | GET | `exam/subject?guid=&km=` | 单科详情：答题卡、原卷、作文、分布 |
 | POST | `share/create` | 生成考试报告分享链接（需登录；`hide_privacy` / `hide_cards` / `hide_rank`） |

@@ -24,6 +24,7 @@
 .brand-logo{width:25px;height:25px;flex:none;display:block}
 .brand-text{min-width:0}
 .brand-name{font-size:16px;font-weight:700;letter-spacing:1.2px;line-height:1.3;color:var(--ink)}
+.nav-items{display:flex;flex-direction:column;gap:4px}
 .nav-item{
   display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;
   color:var(--ink2);font-size:14px;font-weight:500;letter-spacing:.3px;
@@ -133,30 +134,60 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
 .ack-item a:hover{text-decoration:underline}
 .ack-item span{font-size:12.5px;color:var(--ink3);line-height:1.6}
 
-@media(max-width:900px){ .stats{grid-template-columns:repeat(2,1fr)} }
+/* ---------- 成长轨迹 ---------- */
+.growth-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.growth-tab{
+  display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;
+  border:1px solid var(--line);background:var(--surface);border-radius:10px;
+  color:var(--ink2);font-size:13.5px;font-weight:500;letter-spacing:.2px;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.growth-tab:hover{border-color:var(--primary-line);color:var(--primary-dark);background:var(--primary-soft)}
+.growth-tab.active{border-color:var(--primary);color:var(--primary-dark);font-weight:600;background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary-line)}
+.growth-tab .grade-badge{font-size:11px;padding:0 6px;line-height:1.7}
+.gt-delta{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.gt-delta.up{color:var(--ok)}
+.gt-delta.down{color:var(--warn)}
+.gt-delta.flat{color:var(--ink4)}
+.growth-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.growth-stat{border:1px solid var(--line);border-radius:11px;background:var(--surface-2);padding:10px 13px;min-width:0}
+.gs-k{font-size:12px;color:var(--ink3);letter-spacing:.3px}
+.gs-v{font-size:15px;font-weight:700;margin-top:3px;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums;line-height:1.45}
+.gs-v .grade-badge{font-size:12px;padding:1px 8px}
+.gs-x{font-size:12px;color:var(--ink3);margin-top:2px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-up{color:var(--ok)}
+.gs-down{color:var(--warn)}
+
+@media(max-width:900px){ .stats{grid-template-columns:repeat(2,1fr)} .growth-stats{grid-template-columns:repeat(2,1fr)} }
 @media(max-width:760px){
   .app.ready{flex-direction:column}
-  .sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;gap:5px;padding:10px 10px;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line)}
-  .brand{display:flex;padding:0;margin-right:0;flex:none;gap:6px}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 5px;padding:10px 10px 8px;overflow:visible;border-right:none;border-bottom:1px solid var(--line)}
+  .brand{display:flex;order:1;padding:0;margin-right:0;flex:none;gap:6px}
   .brand-logo{width:20px;height:20px}
   .brand-name{font-size:14px;letter-spacing:.4px;white-space:nowrap}
+  .nav-items{order:3;flex:0 0 100%;flex-direction:row;gap:5px;overflow-x:auto;padding-bottom:1px}
   .nav-item{padding:7px 7px;gap:5px;font-size:13px;white-space:nowrap;flex:none}
   .nav-ico{width:15px;height:15px}
-  .sidebar-foot{margin:0 0 0 auto;padding:0;border:none;display:flex;align-items:center;gap:8px;flex:none}
+  .sidebar-foot{order:2;margin:0 0 0 auto;padding:0;border:none;display:flex;align-items:center;gap:8px;flex:none}
   .who{display:none}
   .logout{margin:0;white-space:nowrap}
   .logout .lo-full{display:none}
   .logout .lo-short{display:inline}
   @media(max-width:380px){
-    .sidebar{gap:4px;padding:10px 8px}
+    .sidebar{gap:8px 4px;padding:10px 8px 8px}
     .brand-logo{width:18px;height:18px}
     .brand{gap:5px}
     .brand-name{font-size:13px}
+    .nav-items{gap:4px}
     .nav-item{padding:6px 5px;gap:4px;font-size:12.5px}
     .nav-ico{width:14px;height:14px}
     .logout{font-size:12px}
   }
   .main{padding:20px 14px 50px}
+  .growth-tabs{gap:6px;margin-bottom:14px}
+  .growth-tab{height:36px;padding:0 10px;font-size:13px;gap:6px}
+  .growth-stats{gap:8px;margin-bottom:14px}
+  .growth-stat{padding:9px 11px}
   .stat{padding-right:46px}
   .stat-ico{width:32px;height:32px;right:9px;top:12px}
   .ov-hero{padding:16px 16px;gap:10px}
@@ -220,18 +251,24 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
         <div class="brand-name">七天灵堂</div>
       </div>
     </div>
-    <a class="nav-item active" data-page="overview" href="#overview">
-      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l6-6 4 4 7-7"/></svg>
-      成绩总览
-    </a>
-    <a class="nav-item" data-page="exams" href="#exams">
-      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-      考试记录
-    </a>
-    <a class="nav-item" data-page="settings" href="#settings">
-      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.7 1.7 0 008 19.4a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H2a2 2 0 110-4h.1A1.7 1.7 0 004.6 8a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V2a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H22a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
-      设置
-    </a>
+    <div class="nav-items">
+      <a class="nav-item active" data-page="overview" href="#overview">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l6-6 4 4 7-7"/></svg>
+        成绩总览
+      </a>
+      <a class="nav-item" data-page="growth" href="#growth">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-4.5 4 2.5 6-7"/><circle cx="3" cy="17" r="1.4" fill="currentColor" stroke="none"/><circle cx="8" cy="12.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>
+        成长轨迹
+      </a>
+      <a class="nav-item" data-page="exams" href="#exams">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        考试记录
+      </a>
+      <a class="nav-item" data-page="settings" href="#settings">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.7 1.7 0 008 19.4a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H2a2 2 0 110-4h.1A1.7 1.7 0 004.6 8a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V2a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H22a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        设置
+      </a>
+    </div>
     <div class="sidebar-foot">
       <div class="who"><b id="whoName">—</b><span id="whoMail"></span></div>
       <button class="logout" id="btnLogout"><span class="lo-full">退出登录</span><span class="lo-short">退出</span></button>
@@ -284,6 +321,15 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
         </div>
         <div class="panel-body"><div class="chart-wrap" id="chart"></div></div>
       </div>
+    </section>
+
+    <section id="page-growth" style="display:none">
+      <div class="page-head">
+        <h1 class="page-title">成长轨迹</h1>
+        <p class="page-desc" id="growthDesc">按单科查看历次考试的等第变化 · 纵轴为等第，A 最高</p>
+      </div>
+      <div id="growthMsg" class="msg"></div>
+      <div id="growthBody"></div>
     </section>
 
     <section id="page-exams" style="display:none">
@@ -403,7 +449,9 @@ tbody tr:hover .go{color:var(--primary);transform:translateX(3px)}
 <script>
 var API = '/sbapi/';
 var me = null, exams = [], curPage = 'overview';
-var settingsLoaded = false, unclaimedLoaded = false;
+var settingsLoaded = false, unclaimedLoaded = false, growthLoaded = false;
+var growthData = null, growthCur = '';
+var GROWTH_DESC = '按单科查看历次考试的等第变化 · 纵轴为等第，A 最高';
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
@@ -596,7 +644,7 @@ function afterLogin(res){
         '<dt>邮箱</dt><dd>' + esc(r.email || '—') + '</dd>';
     }
     var h = (location.hash || '').replace('#','');
-    if(h === 'exams' || h === 'settings') go(h);
+    if(h === 'exams' || h === 'settings' || h === 'growth') go(h);
     // 首屏只加载成绩总览需要的数据，设置与未认领考试在进入对应页面时再懒加载。
     loadExams();
   });
@@ -773,6 +821,204 @@ function renderChart(){
     (hasMajor && hasMinor ? '实线 月考 · 虚线 周测 · ' : '') + '共 ' + pts.length + ' 场';
 }
 
+/* ---------- 成长轨迹 ---------- */
+function resetGrowth(){
+  growthLoaded = false; growthData = null; growthCur = '';
+  var body = $('growthBody'); if(body) body.innerHTML = '';
+  var msg = $('growthMsg'); if(msg){ msg.className = 'msg'; msg.textContent = ''; }
+  var desc = $('growthDesc'); if(desc) desc.textContent = GROWTH_DESC;
+}
+function growthDelta(pts){
+  if(!pts || pts.length < 2) return null;
+  var cur = gradeRank(pts[pts.length - 1].grade);
+  var prev = gradeRank(pts[pts.length - 2].grade);
+  if(cur === null || prev === null) return null;
+  return prev - cur;
+}
+function growthDeltaHTML(pts){
+  var d = growthDelta(pts);
+  if(d === null) return '';
+  if(d > 0) return '<span class="gt-delta up" title="较上次提升 ' + d + ' 档">↑' + d + '</span>';
+  if(d < 0) return '<span class="gt-delta down" title="较上次下降 ' + (-d) + ' 档">↓' + (-d) + '</span>';
+  return '<span class="gt-delta flat" title="较上次持平">–</span>';
+}
+function loadGrowth(){
+  growthLoaded = true;
+  var msg = $('growthMsg'); msg.className = 'msg'; msg.textContent = '';
+  if(!me || !me.bound){
+    $('growthDesc').textContent = '尚未绑定查分账号';
+    $('growthBody').innerHTML = emptyHTML('请先绑定查分账号', '在「设置」中绑定七天学堂账号后即可查看成长轨迹');
+    return;
+  }
+  $('growthBody').innerHTML = '<div class="panel"><div class="panel-body">' +
+    '<div class="detail-load" style="margin-bottom:14px">正在整理各科等第记录…</div>' +
+    '<div class="skeleton" style="width:38%"></div>' +
+    '<div class="skeleton" style="width:86%"></div>' +
+    '<div class="skeleton" style="width:70%"></div></div></div>';
+  api('growth').then(function(res){
+    if(!res) return;
+    if(!res.ok){
+      growthLoaded = false;
+      msg.className = 'msg err';
+      msg.textContent = res.msg || '加载失败';
+      $('growthBody').innerHTML = '';
+      return;
+    }
+    growthData = res;
+    var subjects = res.subjects || [];
+    $('growthDesc').textContent =
+      (res.student ? res.student + ' · ' : '') + (res.school ? res.school + ' · ' : '') +
+      '共 ' + (res.exam_total || 0) + ' 场考试 · 按单科查看等第变化';
+    if(!subjects.length){
+      $('growthBody').innerHTML = emptyHTML('暂无单科等第记录', '至少需要一场带等第的考试记录才能生成轨迹');
+      return;
+    }
+    if(!growthCur || !subjects.some(function(s){ return s.name === growthCur; })){
+      growthCur = subjects[0].name;
+    }
+    renderGrowth();
+  }, function(){
+    growthLoaded = false;
+    msg.className = 'msg err';
+    msg.textContent = '网络异常，请稍后重试';
+    $('growthBody').innerHTML = '';
+  });
+}
+function renderGrowth(){
+  if(!growthData || !growthData.subjects || !growthData.subjects.length) return;
+  var list = growthData.subjects;
+  var cur = list[0];
+  list.forEach(function(s){ if(s.name === growthCur) cur = s; });
+  growthCur = cur.name;
+  var tabs = list.map(function(s){
+    var pts = s.points || [];
+    var latest = pts.length ? pts[pts.length - 1] : null;
+    var active = s.name === cur.name;
+    return '<button type="button" class="growth-tab' + (active ? ' active' : '') +
+      '" data-km="' + esc(s.name) + '" role="tab" aria-selected="' + (active ? 'true' : 'false') + '">' +
+      '<span class="gt-name">' + esc(s.name) + '</span>' +
+      (latest ? gradeBadge(latest.grade) : '') + growthDeltaHTML(pts) + '</button>';
+  }).join('');
+
+  var pts = cur.points || [];
+  var latest = pts.length ? pts[pts.length - 1] : null;
+  var prev = pts.length > 1 ? pts[pts.length - 2] : null;
+  var best = null, bestRank = null;
+  pts.forEach(function(p){
+    var r = gradeRank(p.grade);
+    if(r === null) return;
+    if(bestRank === null || r <= bestRank){ best = p; bestRank = r; }
+  });
+  var majorCount = 0;
+  pts.forEach(function(p){ if(p.type === '月考') majorCount++; });
+
+  var deltaText = '—', deltaSub = '仅一次记录', deltaCls = '';
+  var d = growthDelta(pts);
+  if(d !== null){
+    deltaSub = (prev.grade || '—') + ' → ' + (latest.grade || '—');
+    if(d > 0){ deltaText = '↑ 提升 ' + d + ' 档'; deltaCls = ' gs-up'; }
+    else if(d < 0){ deltaText = '↓ 下降 ' + (-d) + ' 档'; deltaCls = ' gs-down'; }
+    else { deltaText = '持平'; }
+  }else if(prev){
+    deltaSub = '等第暂不可比';
+  }
+
+  var statHTML = '<div class="growth-stats">' +
+    '<div class="growth-stat"><div class="gs-k">最近等第</div><div class="gs-v">' +
+      (latest ? gradeBadge(latest.grade) : '—') + '</div><div class="gs-x">' +
+      (latest ? esc((latest.time || '') + ' · ' + (latest.type || '')) : '—') + '</div></div>' +
+    '<div class="growth-stat"><div class="gs-k">较上次</div><div class="gs-v' + deltaCls + '">' + esc(deltaText) +
+      '</div><div class="gs-x">' + esc(deltaSub) + '</div></div>' +
+    '<div class="growth-stat"><div class="gs-k">最高等第</div><div class="gs-v">' +
+      (best ? gradeBadge(best.grade) : '—') + '</div><div class="gs-x">' +
+      (best ? esc((best.time || '') + ' · ' + (best.type || '')) : '—') + '</div></div>' +
+    '<div class="growth-stat"><div class="gs-k">记录</div><div class="gs-v">' + pts.length + ' 场</div>' +
+      '<div class="gs-x">月考 ' + majorCount + ' · 其它 ' + (pts.length - majorCount) + '</div></div>' +
+    '</div>';
+
+  $('growthBody').innerHTML = '<div class="growth-tabs" role="tablist" aria-label="选择科目">' + tabs + '</div>' +
+    '<div class="panel">' +
+      '<div class="panel-head">' +
+        '<span class="panel-title">' + esc(cur.name) + ' · 等第变化</span>' +
+        '<span class="panel-note">共 ' + pts.length + ' 场 · 大圆点 月考 · 小圆点 其它 · 点击圆点查看考试</span>' +
+      '</div>' +
+      '<div class="panel-body">' + statHTML +
+        '<div class="chart-wrap" id="growthChart"></div>' +
+      '</div>' +
+    '</div>';
+  $('growthBody').querySelectorAll('.growth-tab').forEach(function(b){
+    b.onclick = function(){ growthCur = b.getAttribute('data-km'); renderGrowth(); };
+  });
+  renderGrowthChart(cur);
+}
+function renderGrowthChart(sub){
+  var box = $('growthChart'); if(!box) return;
+  var pts = (sub.points || []).filter(function(p){ return gradeRank(p.grade) !== null; });
+  if(!pts.length){
+    box.innerHTML = '<div class="empty" style="padding:36px 0">' + EMPTY_ART +
+      '<b>暂无等第数据</b>该科目还没有可绘制的等第记录</div>';
+    return;
+  }
+  var ranks = pts.map(function(p){ return gradeRank(p.grade); });
+  var maxRank = Math.max.apply(null, ranks);
+  var letterCount = Math.min(5, Math.max(4, Math.ceil((maxRank + 1) / 5)));
+  var W = 900, H = 280, padL = 46, padR = 24, padT = 28, padB = 44;
+  var topRank = -0.5, bottomRank = letterCount * 5 - 0.5;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  var X = function(i){ return pts.length === 1 ? (padL + iw / 2) : (padL + iw * i / (pts.length - 1)); };
+  var Y = function(r){ return padT + ih * (r - topRank) / (bottomRank - topRank); };
+
+  var g = '';
+  for(var li = 0; li < letterCount; li++){
+    var letter = String.fromCharCode(65 + li);
+    var yTop = Y(li * 5 - 0.5), yBot = Y((li + 1) * 5 - 0.5);
+    g += '<rect x="' + padL + '" y="' + yTop + '" width="' + iw + '" height="' + (yBot - yTop) +
+         '" fill="' + (GRADE_SOFT[letter] || '#f5f7fb') + '" opacity=".62"/>';
+    g += '<line class="chart-grid" x1="' + padL + '" y1="' + yBot + '" x2="' + (W - padR) + '" y2="' + yBot + '"/>';
+    g += '<text class="chart-band" x="' + (padL - 14) + '" y="' + (Y(li * 5 + 2) + 4) + '" text-anchor="end" fill="' +
+         (GRADE_COLORS[letter] || '#7f8ba6') + '">' + letter + '</text>';
+  }
+  g += '<line class="chart-grid" x1="' + padL + '" y1="' + Y(topRank) + '" x2="' + (W - padR) + '" y2="' + Y(topRank) + '"/>';
+
+  var line = '';
+  if(pts.length > 1){
+    line = '<polyline class="chart-line" points="' + pts.map(function(p, i){
+      return X(i) + ',' + Y(gradeRank(p.grade));
+    }).join(' ') + '"/>';
+  }
+
+  var lastIdx = pts.length - 1;
+  var showAllMarks = pts.length <= 12;
+  var dots = pts.map(function(p, i){
+    var major = p.type === '月考';
+    var col = GRADE_COLORS[gradeLetter(p.grade) || 'B'] || '#3b5bdb';
+    return '<a href="' + esc(examUrl(p)) + '"><circle cx="' + X(i) + '" cy="' + Y(gradeRank(p.grade)) + '" r="' + (major ? 4.6 : 3.2) +
+      '" fill="' + (major ? '#fff' : col) + '" stroke="' + col + '" stroke-width="' + (major ? 2.4 : 1.4) + '"' +
+      (major ? '' : ' opacity=".88"') + '><title>' +
+      esc(p.name) + '（' + esc(p.type) + '）：等第 ' + esc(p.grade) + (p.score ? '（' + esc(p.score) + ' 分）' : '') +
+      ' · ' + esc(p.time) + '</title></circle></a>';
+  }).join('');
+  var marks = pts.map(function(p, i){
+    if(!showAllMarks && p.type !== '月考' && i !== lastIdx) return '';
+    var anchor = pts.length === 1 ? 'middle' : (i === 0 ? 'start' : (i === lastIdx ? 'end' : 'middle'));
+    var col = GRADE_COLORS[gradeLetter(p.grade) || 'B'] || '#3b5bdb';
+    return '<text class="chart-val" x="' + X(i) + '" y="' + (Y(gradeRank(p.grade)) - 10) + '" text-anchor="' + anchor + '" fill="' + col + '">' + esc(p.grade) + '</text>';
+  }).join('');
+  var lstep = Math.ceil(pts.length / 8);
+  var xlab = pts.map(function(p, i){
+    if(pts.length > 8 && i % lstep) return '';
+    return '<text class="chart-label" x="' + X(i) + '" y="' + (H - 14) + '" text-anchor="middle">' + esc((p.time || '').slice(5)) + '</text>';
+  }).join('');
+
+  var legend = '<div class="grade-legend">';
+  for(var k = 0; k < letterCount; k++){
+    var L = String.fromCharCode(65 + k);
+    legend += '<span><i style="background:' + (GRADE_COLORS[L] || '#7f8ba6') + '"></i>' + L + '</span>';
+  }
+  legend += '<span style="color:var(--ink3)">A 最高</span></div>';
+  box.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + g + line + dots + marks + xlab + '</svg>' + legend;
+}
+
 function renderTable(box, list, noteId, note){
   if(!list.length){
     box.innerHTML = emptyHTML('暂无考试记录', '已认领的考试会显示在这里');
@@ -858,6 +1104,7 @@ function claimExam(btn){
       btn.disabled = false; btn.textContent = '认领';
       return;
     }
+    resetGrowth();
     loadUnclaimed();
     loadExams();
   });
@@ -905,6 +1152,7 @@ function switchAccount(id, btn){
     box.className = 'msg';
     box.textContent = '已切换到 ' + (res.label || '') + (res.account ? ' · ' + res.account : '');
     me.bound = true; me.mode = res.mode;
+    resetGrowth();
     loadSettings();
     loadExams();
     loadUnclaimed();
@@ -923,6 +1171,7 @@ function deleteAccount(id, label, isCurrent){
     box.textContent = res.ok ? '已删除该账号' : (res.msg || '操作失败');
     if(res.ok){
       me.bound = !!res.mode; me.mode = res.mode || '';
+      resetGrowth();
       loadSettings();
       loadExams();
       loadUnclaimed();
@@ -985,6 +1234,7 @@ function guestChangeAccount(){
   clearGuestCred();
   me = null; exams = [];
   settingsLoaded = false; unclaimedLoaded = false;
+  resetGrowth();
   $('bindMsg').className = 'msg'; $('bindMsg').textContent = ''; $('acctMsg').className = 'msg'; $('acctMsg').textContent = ''; $('unbindMsg').className = 'msg'; $('unbindMsg').textContent = '';
   $('gAccount').value = ''; $('gPassword').value = '';
   $('gate').style.display = 'flex';
@@ -1012,6 +1262,7 @@ function bind(){
       $('fPassword').value = '';
       me.bound = true;
       me.mode = 'qt';
+      resetGrowth();
       loadSettings();
       loadExams();
       loadUnclaimed();
@@ -1027,6 +1278,7 @@ function unbind(){
     if(res.ok){
       box.textContent = res.mode ? '已删除当前账号，并自动切换到其它已保存账号' : '已解除绑定';
       me.bound = !!res.mode; me.mode = res.mode || '';
+      resetGrowth();
     }else{
       box.textContent = res.msg || '操作失败';
     }
@@ -1038,7 +1290,7 @@ function unbind(){
 
 function go(page){
   curPage = page;
-  ['overview','exams','settings'].forEach(function(p){
+  ['overview','exams','growth','settings'].forEach(function(p){
     $('page-' + p).style.display = (p === page) ? '' : 'none';
   });
   document.querySelectorAll('.nav-item').forEach(function(n){
@@ -1048,6 +1300,7 @@ function go(page){
   window.scrollTo(0, 0);
   if(page === 'settings' && me && !settingsLoaded) loadSettings();
   if(page === 'exams' && me && !unclaimedLoaded) loadUnclaimed();
+  if(page === 'growth' && me && !growthLoaded) loadGrowth();
 }
 
 document.querySelectorAll('.nav-item').forEach(function(n){
@@ -1055,7 +1308,7 @@ document.querySelectorAll('.nav-item').forEach(function(n){
 });
 window.addEventListener('hashchange', function(){
   var h = (location.hash || '').replace('#', '');
-  if((h === 'overview' || h === 'exams' || h === 'settings') && h !== curPage) go(h);
+  if((h === 'overview' || h === 'exams' || h === 'settings' || h === 'growth') && h !== curPage) go(h);
 });
 function resetLogoutLabel(b){
   b.disabled = false;
@@ -1069,6 +1322,7 @@ function logout(){
     clearGuestCred();
     me = null; exams = [];
     settingsLoaded = false; unclaimedLoaded = false;
+    resetGrowth();
     history.replaceState({}, '', location.pathname);
     go('overview');
     ['ovMsg','exMsg','bindMsg','acctMsg','unbindMsg'].forEach(function(id){
@@ -1088,6 +1342,7 @@ function logout(){
     // 退出后回到本站登录页，不自动跳转单点登录地址
     me = null; exams = [];
     settingsLoaded = false; unclaimedLoaded = false;
+    resetGrowth();
     history.replaceState({}, '', location.pathname);
     go('overview');
     ['ovMsg','exMsg','bindMsg','acctMsg','unbindMsg'].forEach(function(id){
