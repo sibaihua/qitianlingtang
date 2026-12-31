@@ -76,7 +76,8 @@ func sampleShareInputs() (map[string]any, map[string]map[string]any, map[string]
 		"participant_count":      520,
 		"exam":                   map[string]any{"name": "月考"},
 		"detail_available":       true,
-		"subjects":               []any{map[string]any{"name": "语文", "grade_percentile": "前 5%", "score": "120"}},
+		// 与 webBuildExamDetail 的返回类型一致（[]map[string]any），而不是 JSON 往返后的 []any。
+		"subjects": []map[string]any{{"name": "语文", "grade_percentile": "前 5%", "score": "120", "has_card": true}},
 	}
 	details := map[string]map[string]any{
 		"语文": {
@@ -110,9 +111,12 @@ func TestShareSnapshotRedactionAllHidden(t *testing.T) {
 	if _, ok := d["participant_count"]; ok {
 		t.Fatal("participant_count should be removed when rank hidden")
 	}
-	subj := d["subjects"].([]any)[0].(map[string]any)
+	subj := d["subjects"].([]map[string]any)[0]
 	if _, ok := subj["grade_percentile"]; ok {
 		t.Fatal("detail subject grade_percentile should be removed")
+	}
+	if subj["has_card"] != false {
+		t.Fatalf("detail subject has_card should be false when cards hidden: %#v", subj)
 	}
 	sd := snap["subjects"].(map[string]any)["语文"].(map[string]any)
 	for _, k := range []string{"cards", "cards_orig", "papers"} {
@@ -155,6 +159,10 @@ func TestShareSnapshotRedactionNoneHidden(t *testing.T) {
 	}
 	if d["total_grade_percentile"] != "前 10%" {
 		t.Fatalf("total_grade_percentile should be kept")
+	}
+	dsubj := d["subjects"].([]map[string]any)[0]
+	if dsubj["has_card"] != true || dsubj["grade_percentile"] != "前 5%" {
+		t.Fatalf("detail subject should be kept intact: %#v", dsubj)
 	}
 	sd := snap["subjects"].(map[string]any)["语文"].(map[string]any)
 	if len(sd["cards"].([]string)) != 1 || len(sd["cards_orig"].([]string)) != 1 {

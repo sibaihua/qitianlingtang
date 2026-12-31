@@ -28,6 +28,24 @@ func webAuthHandlerQuiet(userID string) (*CommandHandler, *MessageContext, bool)
 	return h, ctx, true
 }
 
+// shareDetailSubjects 返回 detail["subjects"] 的科目列表。
+// webBuildExamDetail 生成的是 []map[string]any，JSON 往返后可能变成 []any，这里统一处理。
+func shareDetailSubjects(detail map[string]any) []map[string]any {
+	switch list := detail["subjects"].(type) {
+	case []map[string]any:
+		return list
+	case []any:
+		out := make([]map[string]any, 0, len(list))
+		for _, raw := range list {
+			if item := asMap(raw); len(item) > 0 {
+				out = append(out, item)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
 // webBuildShareSnapshot 组装分享快照。用户选择隐藏的内容会在这里直接丢弃，绝不写入分享记录。
 func webBuildShareSnapshot(detail map[string]any, details map[string]map[string]any, meta map[string]any, hidePrivacy, hideCards, hideRank bool) map[string]any {
 	safeMeta := map[string]any{}
@@ -48,14 +66,14 @@ func webBuildShareSnapshot(detail map[string]any, details map[string]map[string]
 	if hideRank {
 		delete(detail, "total_grade_percentile")
 		delete(detail, "participant_count")
-		for _, raw := range asSlice(detail["subjects"]) {
-			delete(asMap(raw), "grade_percentile")
+		for _, item := range shareDetailSubjects(detail) {
+			delete(item, "grade_percentile")
 		}
 	}
 	if hideCards {
 		// 答题卡已隐藏时，科目卡片不再标注“含答题卡原图”。
-		for _, raw := range asSlice(detail["subjects"]) {
-			asMap(raw)["has_card"] = false
+		for _, item := range shareDetailSubjects(detail) {
+			item["has_card"] = false
 		}
 	}
 
@@ -158,8 +176,7 @@ func handleWebShareCreate(w http.ResponseWriter, r *http.Request) {
 	// 各科详情（答题卡 / 原卷 / 作文 / 分布）并行抓取；每科独立 handler，避免共享状态。
 	subjectNames := make([]string, 0)
 	if detail["detail_available"] == true {
-		for _, raw := range asSlice(detail["subjects"]) {
-			s := asMap(raw)
+		for _, s := range shareDetailSubjects(detail) {
 			if qtTruthy(s["absent"]) {
 				continue
 			}
