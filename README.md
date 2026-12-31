@@ -59,10 +59,11 @@ web_growth.go      成长轨迹：单科等第轨迹汇总与缓存（growth）
 web_exam_extra.go  等第换算、选项 / 得分区间分组
 cred_crypto.go     凭据 AES-256-GCM 加解密
 web_chat.go        WebChatSender：把原命令输出收集成 JSON 给前端
-web/index.html     首页（总览 / 成长轨迹 / 考试记录 / 设置），原生 HTML/CSS/JS
+web/index.html     首页（总览 / 考试记录 / 成长轨迹 / 设置），原生 HTML/CSS/JS
 web/exam.html      考试详情页（雷达图 / 科目 / 抽屉）
 web/theme.css      共享样式
 web/logo.svg       独立 Logo（SVG，可直接外链）
+web/share-logo.png 微信等社交分享卡片缩略图（512×512，og:image）
 web/favicon.*      站点图标
 provider_qt.go     七天学堂接口适配
 deploy/            脱敏后的 nginx / systemd / OAuth 配置示例
