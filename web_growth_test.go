@@ -88,6 +88,10 @@ func TestWebBuildGrowthSubjectsOrderAndPoints(t *testing.T) {
 	if math.Points[2].Name != "期中" || math.Points[2].Type != "期末" || math.Points[2].Score != "118" {
 		t.Fatalf("math point meta = %#v", math.Points[2])
 	}
+	// 多科大考（该场有等第科目数 >= 2）标记 major，用于大圆点呈现；单科周测不标记。
+	if !math.Points[0].Major || math.Points[1].Major || !math.Points[2].Major {
+		t.Fatalf("major flags = %v/%v/%v, want true/false/true", math.Points[0].Major, math.Points[1].Major, math.Points[2].Major)
+	}
 }
 
 func TestQTExamSubjectCacheTTL(t *testing.T) {

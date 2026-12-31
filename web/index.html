@@ -910,7 +910,7 @@ function renderGrowth(){
     if(bestRank === null || r <= bestRank){ best = p; bestRank = r; }
   });
   var majorCount = 0;
-  pts.forEach(function(p){ if(p.type === '月考') majorCount++; });
+  pts.forEach(function(p){ if(p.major) majorCount++; });
 
   var deltaText = '—', deltaSub = '仅一次记录', deltaCls = '';
   var d = growthDelta(pts);
@@ -933,14 +933,14 @@ function renderGrowth(){
       (best ? gradeBadge(best.grade) : '—') + '</div><div class="gs-x">' +
       (best ? esc((best.time || '') + ' · ' + (best.type || '')) : '—') + '</div></div>' +
     '<div class="growth-stat"><div class="gs-k">记录</div><div class="gs-v">' + pts.length + ' 场</div>' +
-      '<div class="gs-x">月考 ' + majorCount + ' · 其它 ' + (pts.length - majorCount) + '</div></div>' +
+      '<div class="gs-x">大考 ' + majorCount + ' · 其它 ' + (pts.length - majorCount) + '</div></div>' +
     '</div>';
 
   $('growthBody').innerHTML = '<div class="growth-tabs" role="tablist" aria-label="选择科目">' + tabs + '</div>' +
     '<div class="panel">' +
       '<div class="panel-head">' +
         '<span class="panel-title">' + esc(cur.name) + ' · 等第变化</span>' +
-        '<span class="panel-note">共 ' + pts.length + ' 场 · 大圆点 月考 · 小圆点 其它 · 点击圆点查看考试</span>' +
+        '<span class="panel-note">共 ' + pts.length + ' 场 · 大圆点 多科大考 · 小圆点 其它 · 点击圆点查看考试</span>' +
       '</div>' +
       '<div class="panel-body">' + statHTML +
         '<div class="chart-wrap" id="growthChart"></div>' +
@@ -990,7 +990,7 @@ function renderGrowthChart(sub){
   var lastIdx = pts.length - 1;
   var showAllMarks = pts.length <= 12;
   var dots = pts.map(function(p, i){
-    var major = p.type === '月考';
+    var major = !!p.major;
     var col = GRADE_COLORS[gradeLetter(p.grade) || 'B'] || '#3b5bdb';
     return '<a href="' + esc(examUrl(p)) + '"><circle cx="' + X(i) + '" cy="' + Y(gradeRank(p.grade)) + '" r="' + (major ? 4.6 : 3.2) +
       '" fill="' + (major ? '#fff' : col) + '" stroke="' + col + '" stroke-width="' + (major ? 2.4 : 1.4) + '"' +
@@ -999,7 +999,7 @@ function renderGrowthChart(sub){
       ' · ' + esc(p.time) + '</title></circle></a>';
   }).join('');
   var marks = pts.map(function(p, i){
-    if(!showAllMarks && p.type !== '月考' && i !== lastIdx) return '';
+    if(!showAllMarks && !p.major && i !== lastIdx) return '';
     var anchor = pts.length === 1 ? 'middle' : (i === 0 ? 'start' : (i === lastIdx ? 'end' : 'middle'));
     var col = GRADE_COLORS[gradeLetter(p.grade) || 'B'] || '#3b5bdb';
     return '<text class="chart-val" x="' + X(i) + '" y="' + (Y(gradeRank(p.grade)) - 10) + '" text-anchor="' + anchor + '" fill="' + col + '">' + esc(p.grade) + '</text>';

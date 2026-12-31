@@ -193,6 +193,8 @@ type webGrowthPoint struct {
 	Type  string `json:"type"`
 	Score string `json:"score"`
 	Grade string `json:"grade"`
+	// Major 表示该场考试是多科大考（该场有等第的科目数 >= 2），用于前端大圆点呈现。
+	Major bool `json:"major"`
 }
 
 type webGrowthSubject struct {
@@ -210,7 +212,9 @@ func webBuildGrowthSubjects(orderedExams []map[string]any, grades map[string][]q
 	order := make([]string, 0)
 	for _, exam := range orderedExams {
 		guid := asString(exam["examGuid"])
-		for _, sg := range grades[guid] {
+		examGrades := grades[guid]
+		major := len(examGrades) >= 2
+		for _, sg := range examGrades {
 			sub := byName[sg.Name]
 			if sub == nil {
 				sub = &webGrowthSubject{Name: sg.Name}
@@ -224,6 +228,7 @@ func webBuildGrowthSubjects(orderedExams []map[string]any, grades map[string][]q
 				Type:  defaultString(asString(exam["type"]), "考试"),
 				Score: sg.Score,
 				Grade: sg.Grade,
+				Major: major,
 			})
 			sub.Count = len(sub.Points)
 		}
