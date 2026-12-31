@@ -15,6 +15,9 @@
 <p align="center">
   <img src="docs/screenshot-exam.png" width="72%" alt="考试详情 · 科目雷达图">
 </p>
+<p align="center">
+  <img src="docs/screenshot-share.png" width="72%" alt="分享报告 · 只读分享页（已隐藏个人信息）">
+</p>
 
 > 截图为演示数据（示例同学 / 示例市第一中学），非真实账号信息。
 
@@ -36,6 +39,7 @@ Web 版把原来的机器人命令流改成一个网页应用：浏览器里登�
 - **成绩总览**：考试场次、最近得分（含涨跌）、最高分、平均分四个统计卡；趋势图以等第（A–E）为依据，按等第分带着色
 - **考试记录**：列出全部考试与等第；未认领考试区域高度收窄，可一键认领
 - **考试详情**（`exam.html`）：科目卡片按等第着色；3 科及以上时展示科目雷达图（按等第换算）；单科抽屉展示答题卡原扫描图 / 水印版、原卷、作文与选项 / 得分区间分布，答题卡与试卷为横版卡片
+- **分享报告**：考试详情页「分享报告」可生成只读分享链接（`/s/<id>`，7 天有效，免登录查看）。生成时可分别隐藏：个人信息（姓名 / 学校 / 年级 / 班级）、答题卡与试卷（答题卡扫描图、原卷、作文作答图片）、排名与人数（排名比例、预估排名、参考人数）；勾选隐藏的内容在服务端直接丢弃，不写入分享快照
 - **设置**：绑定 / 切换 / 解绑七天学堂账号；解绑后服务器上的账号密码立即清除；错误提示显示在对应输入框附近
 - **性能**：用户信息 10 分钟缓存、考试列表缓存复用、单科详情 6 路并发请求、前端按页懒加载、静态资源 30 天缓存
 
@@ -47,6 +51,8 @@ web_auth.go        OAuth 配置、登录回调、会话签名校验
 web_guest.go       访客模式：请求头凭据解析、临时登录态、错误文案
 guest_store.go     访客内存存储与过期清理（不落盘）
 web_api.go         业务接口：exams / exam/detail / exam/subject / profile / bind / unbind / switch / claim
+share.go           分享报告：生成脱敏快照（share/create）与公开读取（share/view）
+share_store.go     分享快照存储（shares.json，0600、7 天过期、上限 500 条）
 web_grades.go      总分等第补齐（并发 + 缓存）
 web_exam_extra.go  等第换算、选项 / 得分区间分组
 cred_crypto.go     凭据 AES-256-GCM 加解密
@@ -54,6 +60,7 @@ web_chat.go        WebChatSender：把原命令输出收集成 JSON 给前端
 web/index.html     首页（总览 / 考试记录 / 设置），原生 HTML/CSS/JS
 web/exam.html      考试详情页（雷达图 / 科目 / 抽屉）
 web/theme.css      共享样式
+web/logo.svg       独立 Logo（SVG，可直接外链）
 web/favicon.*      站点图标
 provider_qt.go     七天学堂接口适配
 deploy/            脱敏后的 nginx / systemd / OAuth 配置示例
@@ -104,6 +111,7 @@ cp web/index.html web/exam.html web/theme.css web/favicon* <站点根目录>/
 | `OAUTH_USERINFO_URL` | 用户信息端点 | `https://id.example.com/oauth/userinfo` |
 | `OAUTH_REDIRECT_URI` | 回调地址 | `https://grade.example.com/` |
 | `OAUTH_SCOPE` | 授权范围 | `openid email profile` |
+| `SHARES_FILE` | 分享快照存储文件 | 工作目录下的 `shares.json` |
 
 > 部署到自己的域名时，请把上面示例端点全部替换成你的 OAuth 服务地址（或通过环境变量覆盖）。
 
@@ -125,6 +133,8 @@ cp web/index.html web/exam.html web/theme.css web/favicon* <站点根目录>/
 | GET | `exams` | 考试列表（含总分等第） |
 | GET | `exam/detail?guid=` | 单场考试与科目明细 |
 | GET | `exam/subject?guid=&km=` | 单科详情：答题卡、原卷、作文、分布 |
+| POST | `share/create` | 生成考试报告分享链接（需登录；`hide_privacy` / `hide_cards` / `hide_rank`） |
+| GET | `share/view?id=` | 公开读取分享快照（脱敏后的只读数据，无需登录） |
 | GET | `unclaimed` | 未认领考试 |
 | POST | `claim` | 认领考试 |
 | POST | `command` | 原始命令通道（供调试） |
@@ -133,13 +143,15 @@ cp web/index.html web/exam.html web/theme.css web/favicon* <站点根目录>/
 
 - 浏览器只访问本站；七天学堂接口由服务端代为请求，不会把用户凭据发送到第三方脚本或 CDN。
 - OAuth 用户的七天学堂密码加密后存入服务器；访客的账号密码只存在浏览器本地，服务端不落盘。
-- 数据文件 `data.json`、密钥文件 `*.key`、`oauth.env` 已加入 `.gitignore`，请勿提交。
+- 数据文件 `data.json`、密钥文件 `*.key`、`oauth.env`、分享快照 `shares.json` 已加入 `.gitignore`，请勿提交。
+- 分享报告是生成时的脱敏快照：勾选隐藏的字段在服务端即被丢弃，快照不含凭据；默认 7 天后自动失效；快照存于 `shares.json`（0600，进程重启后仍有效）。
 - 本项目仅供学习、研究使用，请遵守第三方平台服务条款并自行承担合规责任。
 
 ## 已知限制
 
 - **科目明细**：七天网络的科目明细接口受会员权限限制，非会员账号只能拿到总分，前端会显示相应提示。这是平台侧限制，接口层无法绕过。
 - 七天网络为单设备登录，网页端查询时若手机 APP 在线，可能出现互踢。
+- 分享快照里的答题卡 / 原卷 / 作文图片是生成时刻的限时签名链接，过期后图片可能无法显示；总分、等第、分布等文字数据不受影响。
 
 ## 版权与致谢
 

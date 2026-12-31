@@ -324,44 +324,10 @@ func handleWebClaim(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-// handleWebExamDetail 返回单场考试的科目明细；科目接口不可用时回退为总分概览。
-func handleWebExamDetail(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Cache-Control", "no-store")
-	userID, ok := webRequireLogin(w, r)
-	if !ok {
-		return
-	}
-	guid := strings.TrimSpace(r.URL.Query().Get("guid"))
-	if guid == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "缺少考试标识"})
-		return
-	}
-	h, ctx, ok := webAuthHandler(w, userID)
-	if !ok {
-		return
-	}
-	if asString(h.userdata["mode"]) != "qt" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "当前绑定平台不支持该查询。"})
-		return
-	}
-
-	exams, userInfo, errMsg := webLoadClaimedExamsCached(userID, h, ctx)
-	if errMsg != "" {
-		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "msg": strings.TrimPrefix(errMsg, "* 错误: ")})
-		return
-	}
+// webBuildExamDetail 计算单场考试详情 payload（调用方已完成登录、平台与考试校验）。
+func webBuildExamDetail(userID string, h *CommandHandler, ctx *MessageContext, exams []map[string]any, userInfo map[string]any, target map[string]any) map[string]any {
+	guid := asString(target["examGuid"])
 	shortIDs := buildQTExamShortIDs(exams)
-	var target map[string]any
-	for _, exam := range exams {
-		if asString(exam["examGuid"]) == guid {
-			target = exam
-			break
-		}
-	}
-	if target == nil {
-		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "msg": "未找到该考试，请刷新列表后重试。"})
-		return
-	}
 
 	subjectsRes, _, detailErr := h.qtExecuteWithProfile(ctx, "get_question_subjects", func(token string, ui map[string]any) map[string]any {
 		return qtGetQuestionSubjectsWithContext(ctx, token, ui, target)
@@ -438,7 +404,48 @@ func handleWebExamDetail(w http.ResponseWriter, r *http.Request) {
 		}
 		payload["detail_error"] = msg
 	}
-	writeJSON(w, http.StatusOK, payload)
+	return payload
+}
+
+// handleWebExamDetail 返回单场考试的科目明细；科目接口不可用时回退为总分概览。
+func handleWebExamDetail(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	userID, ok := webRequireLogin(w, r)
+	if !ok {
+		return
+	}
+	guid := strings.TrimSpace(r.URL.Query().Get("guid"))
+	if guid == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "缺少考试标识"})
+		return
+	}
+	h, ctx, ok := webAuthHandler(w, userID)
+	if !ok {
+		return
+	}
+	if asString(h.userdata["mode"]) != "qt" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "当前绑定平台不支持该查询。"})
+		return
+	}
+
+	exams, userInfo, errMsg := webLoadClaimedExamsCached(userID, h, ctx)
+	if errMsg != "" {
+		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "msg": strings.TrimPrefix(errMsg, "* 错误: ")})
+		return
+	}
+	var target map[string]any
+	for _, exam := range exams {
+		if asString(exam["examGuid"]) == guid {
+			target = exam
+			break
+		}
+	}
+	if target == nil {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "msg": "未找到该考试，请刷新列表后重试。"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, webBuildExamDetail(userID, h, ctx, exams, userInfo, target))
 }
 
 // webAccountID 为“平台 + 账号”生成稳定的存档标识，使同一平台可以保存多个不同账号。
@@ -854,46 +861,12 @@ func webURLList(value any) []string {
 	return out
 }
 
-// handleWebExamSubject 返回单科详情：等第/校内人数/预估排名、答题卡、原卷、作文与选项分布。
+// webBuildSubjectDetail 返回单科详情 payload（等第/校内人数/预估排名、答题卡、原卷、作文与选项分布）。
 // 这些能力分别来自 SubjectGrade、AnswerCardUrl、Paper、AIEssayReport、SubjectTHDistri。
-func handleWebExamSubject(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Cache-Control", "no-store")
-	userID, ok := webRequireLogin(w, r)
-	if !ok {
-		return
-	}
-	guid := strings.TrimSpace(r.URL.Query().Get("guid"))
-	km := strings.TrimSpace(r.URL.Query().Get("km"))
-	if guid == "" || km == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "缺少考试标识或科目"})
-		return
-	}
-	h, ctx, ok := webAuthHandler(w, userID)
-	if !ok {
-		return
-	}
-	if asString(h.userdata["mode"]) != "qt" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "当前绑定平台不支持该查询。"})
-		return
-	}
-
-	exams, _, errMsg := webLoadClaimedExamsCached(userID, h, ctx)
-	if errMsg != "" {
-		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "msg": strings.TrimPrefix(errMsg, "* 错误: ")})
-		return
-	}
+// 调用方需已完成登录、平台与考试校验；errMsg 非空表示失败。
+func webBuildSubjectDetail(userID string, h *CommandHandler, ctx *MessageContext, exams []map[string]any, target map[string]any, km string) (map[string]any, string) {
+	guid := asString(target["examGuid"])
 	shortIDs := buildQTExamShortIDs(exams)
-	var target map[string]any
-	for _, exam := range exams {
-		if asString(exam["examGuid"]) == guid {
-			target = exam
-			break
-		}
-	}
-	if target == nil {
-		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "msg": "未找到该考试，请刷新列表后重试。"})
-		return
-	}
 
 	detailRes, _, errMsg := h.qtExecuteWithProfile(ctx, "get_question_subjects", func(token string, ui map[string]any) map[string]any {
 		subjectsRes := qtGetQuestionSubjectsWithContext(ctx, token, ui, target)
@@ -991,8 +964,7 @@ func handleWebExamSubject(w http.ResponseWriter, r *http.Request) {
 		return map[string]any{"getSuccess": true, "data": out}
 	})
 	if errMsg != "" {
-		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "msg": strings.TrimPrefix(errMsg, "* 错误: ")})
-		return
+		return nil, strings.TrimPrefix(errMsg, "* 错误: ")
 	}
 
 	got := asMap(detailRes["data"])
@@ -1129,5 +1101,52 @@ func handleWebExamSubject(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	return payload, ""
+}
+
+// handleWebExamSubject 返回单科详情：等第/校内人数/预估排名、答题卡、原卷、作文与选项分布。
+func handleWebExamSubject(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	userID, ok := webRequireLogin(w, r)
+	if !ok {
+		return
+	}
+	guid := strings.TrimSpace(r.URL.Query().Get("guid"))
+	km := strings.TrimSpace(r.URL.Query().Get("km"))
+	if guid == "" || km == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "缺少考试标识或科目"})
+		return
+	}
+	h, ctx, ok := webAuthHandler(w, userID)
+	if !ok {
+		return
+	}
+	if asString(h.userdata["mode"]) != "qt" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "msg": "当前绑定平台不支持该查询。"})
+		return
+	}
+
+	exams, _, errMsg := webLoadClaimedExamsCached(userID, h, ctx)
+	if errMsg != "" {
+		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "msg": strings.TrimPrefix(errMsg, "* 错误: ")})
+		return
+	}
+	var target map[string]any
+	for _, exam := range exams {
+		if asString(exam["examGuid"]) == guid {
+			target = exam
+			break
+		}
+	}
+	if target == nil {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "msg": "未找到该考试，请刷新列表后重试。"})
+		return
+	}
+
+	payload, errMsg := webBuildSubjectDetail(userID, h, ctx, exams, target, km)
+	if errMsg != "" {
+		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "msg": errMsg})
+		return
+	}
 	writeJSON(w, http.StatusOK, payload)
 }

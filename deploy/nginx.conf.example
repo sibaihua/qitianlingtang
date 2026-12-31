@@ -54,6 +54,11 @@ server
         proxy_buffering off;
     }
 
+    # 分享短链：/s/<id> -> /exam.html（前端从路径读取分享 ID）
+    location ^~ /s/ {
+        rewrite ^/s/([A-Za-z0-9_-]+)/?$ /exam.html?share=$1 last;
+    }
+
     location / {
         try_files $uri $uri/ /index.html;
     }

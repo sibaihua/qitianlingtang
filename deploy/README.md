@@ -33,7 +33,7 @@ systemctl enable --now scorebot-web
 systemctl status scorebot-web
 
 # 5. 前端
-cp web/index.html web/exam.html web/theme.css web/favicon* <站点根目录>/
+cp web/index.html web/exam.html web/theme.css web/favicon* web/logo.svg <站点根目录>/
 
 # 6. nginx 反代（替换域名后）
 cp deploy/nginx.conf.example /etc/nginx/conf.d/grade.conf
@@ -49,3 +49,5 @@ nginx -t && systemctl reload nginx
 - OAuth 用户的七天学堂账号密码以 AES-256-GCM 加密后保存在 `JSON_STORE_PATH` 指向的文件里（默认 `/opt/scorebot/data.json`），
   密钥单独存放在 `cred.key`（或 `CRED_KEY_FILE` / `CRED_KEY`）；两个文件都已在 `.gitignore` 中排除，切勿提交到仓库。
 - 访客模式不需要本平台账号，凭据只保存在浏览器 `localStorage`，服务端仅在内存中临时保存七天学堂 token，不写入 `data.json`。
+- 分享报告（`/s/<id>`）的快照保存在 `shares.json`（0600，7 天过期，上限 500 条，已加入 `.gitignore`）；隐藏项在写入快照前即被丢弃。
+- nginx 需要把 `/s/<id>` 重写到 `/exam.html`（见 `nginx.conf.example`），否则分享短链打不开。

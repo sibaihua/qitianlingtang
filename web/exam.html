@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>考试详情 · 七天灵堂</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261231b">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/theme.css?v=20261231b">
 <style>
 /* ---------- 顶栏 ---------- */
 .topbar{
@@ -194,6 +194,48 @@
   .pager{grid-template-columns:1fr}
   .pager a.ph{display:none}
 }
+
+/* ---------- 分享报告 ---------- */
+.share-btn{height:30px;padding:0 12px;border:1px solid var(--primary-line);background:var(--primary-soft);color:var(--primary-dark);border-radius:8px;font-size:13px;font-weight:500;transition:background .12s,border-color .12s;white-space:nowrap}
+.share-btn:hover{background:#dfe8ff;border-color:var(--primary)}
+.share-back{font-size:13px;color:var(--primary-dark);font-weight:500;white-space:nowrap}
+.share-back:hover{text-decoration:underline}
+
+.share-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:16px;padding:10px 16px;border:1px solid var(--primary-line);background:var(--primary-soft);border-radius:12px;font-size:12.5px;color:#34478f;line-height:1.6}
+.share-banner b{font-size:13px;font-weight:700;color:var(--primary-dark)}
+.share-banner .sb-hide{margin-left:auto;padding:2px 10px;border-radius:20px;background:#fff;border:1px solid var(--primary-line);color:var(--ink2);font-size:12px;white-space:nowrap}
+
+.sm-mask{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(27,35,64,.42);backdrop-filter:blur(2px);overflow-y:auto}
+.sm-box{width:100%;max-width:460px;margin:auto;background:var(--surface);border-radius:18px;box-shadow:0 28px 70px -24px rgba(15,23,55,.55);overflow:hidden}
+.sm-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
+.sm-head b{font-size:17px;font-weight:700;letter-spacing:.2px}
+.sm-close{width:30px;height:30px;border:none;background:none;color:var(--ink3);font-size:22px;line-height:1;border-radius:8px}
+.sm-close:hover{background:var(--surface-3);color:var(--ink)}
+.sm-body{padding:12px 22px 6px}
+.sm-desc{margin:0 0 14px;font-size:13.5px;color:var(--ink2);line-height:1.7}
+.sm-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);cursor:pointer;transition:border-color .12s,background .12s}
+.sm-opt:hover{border-color:var(--primary-line);background:var(--primary-soft)}
+.sm-opt input{width:16px;height:16px;margin:3px 0 0;accent-color:var(--primary);flex:none}
+.sm-opt span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sm-opt b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.sm-opt em{font-style:normal;font-size:12px;color:var(--ink3);line-height:1.5}
+.sm-note{margin:10px 2px 0;font-size:12px;color:var(--ink3);line-height:1.65}
+.sm-result{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.sm-link-row{display:flex;gap:8px}
+.sm-link-row input{flex:1;min-width:0;height:38px;font-size:12.5px;background:var(--surface-2);color:var(--ink2)}
+.sm-tip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:9px;font-size:12px;color:var(--ink3);line-height:1.6}
+.sm-tip a{color:var(--primary-dark);font-weight:500;white-space:nowrap}
+.sm-tip a:hover{text-decoration:underline}
+.sm-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px 20px}
+@media(max-width:700px){
+  .sm-head{padding:16px 18px 0}
+  .sm-body{padding:10px 18px 4px}
+  .sm-foot{padding:12px 18px 18px}
+  .sm-foot .btn{flex:1}
+  .share-banner{padding:9px 12px;margin-bottom:12px}
+  .share-banner .sb-hide{margin-left:0}
+  .share-btn{padding:0 9px;font-size:12.5px;height:28px}
+}
 </style>
 </head>
 <body>
@@ -251,12 +293,15 @@
     <span class="crumb-cur" id="crumbExam">考试详情</span>
   </nav>
   <div class="top-right">
+    <button class="share-btn" id="btnShare" type="button" style="display:none">分享报告</button>
+    <a class="share-back" id="shareBack" href="/" style="display:none">我也要生成 →</a>
     <span id="whoName"></span>
     <button class="logout" id="btnLogout">退出</button>
   </div>
 </header>
 
 <main class="page" id="page">
+  <div id="shareBanner" class="share-banner" style="display:none"></div>
   <div id="content">
     <div class="panel" style="padding:22px 20px">
       <div class="skeleton" style="width:38%;height:18px"></div>
@@ -275,12 +320,42 @@
   </div>
 </main>
 
+<div class="sm-mask" id="shareMask" style="display:none">
+  <div class="sm-box" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+    <div class="sm-head"><b id="smTitle">分享考试报告</b><button type="button" class="sm-close" id="smClose" aria-label="关闭">×</button></div>
+    <div class="sm-body">
+      <p class="sm-desc">生成一个只读链接，拿到链接的人无需登录即可查看这场考试的报告，链接 7 天后自动失效。</p>
+      <label class="sm-opt"><input type="checkbox" id="smHidePrivacy" checked><span><b>隐藏个人信息</b><em>姓名、学校、年级、班级</em></span></label>
+      <label class="sm-opt"><input type="checkbox" id="smHideCards"><span><b>隐藏答题卡与试卷</b><em>答题卡扫描图、原卷、作文作答图片</em></span></label>
+      <label class="sm-opt"><input type="checkbox" id="smHideRank"><span><b>隐藏排名与人数</b><em>等第排名比例、预估排名、参考人数</em></span></label>
+      <p class="sm-note">勾选的内容不会写入分享数据，打开链接的人看不到；生成后可随时改选项重新生成。</p>
+      <div class="sm-result" id="smResult" style="display:none">
+        <div class="sm-link-row">
+          <input type="text" id="smLink" readonly placeholder="分享链接">
+          <button type="button" class="btn sm" id="smCopy">复制链接</button>
+        </div>
+        <div class="sm-tip"><span id="smTip"></span><a id="smOpen" href="#" target="_blank" rel="noopener noreferrer">预览分享页 ↗</a></div>
+      </div>
+    </div>
+    <div class="sm-foot">
+      <button type="button" class="btn ghost" id="smCancel">取消</button>
+      <button type="button" class="btn" id="smGo">生成分享链接</button>
+    </div>
+  </div>
+</div>
+
 <script>
 var API = '/sbapi/';
 var Q = new URLSearchParams(location.search);
 var GUID = Q.get('guid') || '';
 var KM = Q.get('km') || '';
 var me = null, examsList = [], pageMeta = {}, detailData = null, curKm = '';
+var SHARE_ID = Q.get('share') || '';
+if(!SHARE_ID){
+  var SM = /^\/s\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname || '');
+  if(SM) SHARE_ID = SM[1];
+}
+var shareInfo = null, shareDetails = {};
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
@@ -504,6 +579,7 @@ function enterApp(res){
 }
 
 function boot(){
+  if(SHARE_ID){ loadShare(); return; }
   if(!GUID){ $('topbar').style.display = ''; showFatal('缺少考试标识', '请从考试列表或成绩总览进入某场考试。'); return; }
   api('auth/me').then(function(res){
     if(!res){ showGate(); return; }
@@ -517,6 +593,59 @@ function boot(){
   });
 }
 
+/* ---------- 分享报告（只读视图） ---------- */
+function showShareError(title, desc){
+  $('gate').style.display = 'none';
+  $('topbar').style.display = '';
+  $('page').style.display = '';
+  $('btnShare').style.display = 'none';
+  $('whoName').style.display = 'none';
+  $('btnLogout').style.display = 'none';
+  $('shareBack').style.display = '';
+  var nav = document.querySelector('.top-nav');
+  if(nav) nav.innerHTML = '<span class="crumb-cur">分享报告</span>';
+  showFatal(title, desc);
+}
+
+function loadShare(){
+  api('share/view?id=' + encodeURIComponent(SHARE_ID)).then(function(res){
+    if(!res){ showShareError('加载失败', '请稍后重试'); return; }
+    if(!res.ok){ showShareError('分享不可用', res.msg || '分享链接不存在或已过期'); return; }
+    enterShareView(res);
+  }, function(){
+    showShareError('网络异常', '请稍后重试');
+  });
+}
+
+function enterShareView(res){
+  shareInfo = res;
+  $('gate').style.display = 'none';
+  $('topbar').style.display = '';
+  $('page').style.display = '';
+  $('whoName').style.display = 'none';
+  $('btnLogout').style.display = 'none';
+  $('btnShare').style.display = 'none';
+  $('shareBack').style.display = '';
+  var nav = document.querySelector('.top-nav');
+  if(nav) nav.innerHTML = '<span class="crumb-cur">分享报告</span>';
+
+  var d = res.data || {}, det = d.detail || {};
+  shareDetails = d.subjects || {};
+  var meta = d.meta || {};
+  pageMeta = {student: meta.student || '', school: meta.school || '', grade: meta.grade || ''};
+
+  var hide = res.hide || {}, hidden = [];
+  if(hide.privacy) hidden.push('个人信息');
+  if(hide.cards) hidden.push('答题卡与试卷');
+  if(hide.rank) hidden.push('排名与人数');
+  var b = $('shareBanner');
+  b.style.display = '';
+  b.innerHTML = '<b>只读分享报告</b>' +
+    '<span>由「七天灵堂」生成 · 有效期至 ' + esc(res.expires_at || '') + '</span>' +
+    '<span class="sb-hide">' + (hidden.length ? '已隐藏：' + esc(hidden.join('、')) : '未隐藏任何信息') + '</span>';
+  renderAll(det);
+}
+
 function loadAll(){
   Promise.all([
     api('exams').catch(function(){ return null; }),
@@ -528,49 +657,58 @@ function loadAll(){
       pageMeta = {student: exRes.student || '', school: exRes.school || '', grade: exRes.grade || ''};
     }
     if(!d) return;
-    if(!d.ok){ showFatal('加载失败', d.msg || '请稍后重试'); return; }
-    detailData = d;
-    var exam = d.exam || {};
-    document.title = (exam.name ? exam.name + ' · ' : '') + '七天灵堂';
-    $('crumbExam').textContent = exam.name || '考试详情';
-    if(!pageMeta.student) pageMeta.student = d.student || '';
-
-    var html = renderHero(d);
-    html += '<div id="subjWrap"></div><div id="drawerWrap"></div>' + renderPager(exam);
-    $('content').innerHTML = html;
-
-    if(d.detail_available && d.subjects && d.subjects.length){
-      var selectable = d.subjects.filter(function(s){ return !s.absent; });
-      $('subjWrap').innerHTML =
-        '<div class="sec-head"><span class="sec-title">考试科目</span>' +
-        '<span class="sec-note">共 ' + d.subjects.length + ' 科 · 点击科目查看答题卡原图、原卷与详情</span></div>' +
-        radarSectionHTML(d.subjects) +
-        '<div class="subj-grid">' + d.subjects.map(subjectCardHTML).join('') + '</div>';
-      $('subjWrap').querySelectorAll('.subj-card').forEach(function(el){
-        el.onclick = function(){
-          if(el.getAttribute('data-absent')) return;
-          selectSubject(el.getAttribute('data-km'), false);
-        };
-      });
-      if(selectable.length){
-        var first = selectable[0].name;
-        if(KM && selectable.some(function(s){ return s.name === KM; })) first = KM;
-        selectSubject(first, true);
-      }
-    }else{
-      var reason = d.detail_error || '科目明细暂不可用';
-      if(/参数校验|4033|非法请求|405/.test(reason)){
-        reason = '科目明细需要七天网络会员权限（该账号会员已于 2026/03/07 到期），列表总分不受影响。';
-      }else if(/不支持/.test(reason)){
-        reason = '当前绑定的查分平台不支持科目明细。';
-      }
-      $('subjWrap').innerHTML =
-        '<div class="sec-head"><span class="sec-title">考试科目</span></div>' +
-        '<div class="panel-body" style="padding:16px 18px;border:1px dashed var(--line-strong);border-radius:12px;color:var(--ink3);font-size:14px">' +
-        esc(reason) + '</div>';
-    }
-    window.scrollTo(0, 0);
+    renderAll(d);
   });
+}
+
+function renderAll(d){
+  if(!d || !d.ok){ showFatal('加载失败', (d && d.msg) || '请稍后重试'); return; }
+  detailData = d;
+  var exam = d.exam || {};
+  document.title = (exam.name ? exam.name + ' · ' : '') + (SHARE_ID ? '分享报告 · ' : '') + '七天灵堂';
+  if(SHARE_ID){
+    $('btnShare').style.display = 'none';
+  }else{
+    if($('crumbExam')) $('crumbExam').textContent = exam.name || '考试详情';
+    $('btnShare').style.display = '';
+  }
+  if(!pageMeta.student) pageMeta.student = d.student || '';
+
+  var html = renderHero(d);
+  html += '<div id="subjWrap"></div><div id="drawerWrap"></div>' + (SHARE_ID ? '' : renderPager(exam));
+  $('content').innerHTML = html;
+
+  if(d.detail_available && d.subjects && d.subjects.length){
+    var selectable = d.subjects.filter(function(s){ return !s.absent; });
+    $('subjWrap').innerHTML =
+      '<div class="sec-head"><span class="sec-title">考试科目</span>' +
+      '<span class="sec-note">共 ' + d.subjects.length + ' 科 · 点击科目查看答题卡原图、原卷与详情</span></div>' +
+      radarSectionHTML(d.subjects) +
+      '<div class="subj-grid">' + d.subjects.map(subjectCardHTML).join('') + '</div>';
+    $('subjWrap').querySelectorAll('.subj-card').forEach(function(el){
+      el.onclick = function(){
+        if(el.getAttribute('data-absent')) return;
+        selectSubject(el.getAttribute('data-km'), false);
+      };
+    });
+    if(selectable.length){
+      var first = selectable[0].name;
+      if(KM && selectable.some(function(s){ return s.name === KM; })) first = KM;
+      selectSubject(first, true);
+    }
+  }else{
+    var reason = d.detail_error || '科目明细暂不可用';
+    if(/参数校验|4033|非法请求|405/.test(reason)){
+      reason = '科目明细需要七天网络会员权限（该账号会员已于 2026/03/07 到期），列表总分不受影响。';
+    }else if(/不支持/.test(reason)){
+      reason = '当前绑定的查分平台不支持科目明细。';
+    }
+    $('subjWrap').innerHTML =
+      '<div class="sec-head"><span class="sec-title">考试科目</span></div>' +
+      '<div class="panel-body" style="padding:16px 18px;border:1px dashed var(--line-strong);border-radius:12px;color:var(--ink3);font-size:14px">' +
+      esc(reason) + '</div>';
+  }
+  window.scrollTo(0, 0);
 }
 
 function renderHero(d){
@@ -662,7 +800,9 @@ function selectSubject(km, silent){
   var subj = null;
   (detailData.subjects || []).forEach(function(s){ if(s.name === km) subj = s; });
   if(!subj) return;
-  try{ history.replaceState({}, '', 'exam.html?guid=' + encodeURIComponent(GUID) + '&km=' + encodeURIComponent(km)); }catch(e){}
+  if(!SHARE_ID){
+    try{ history.replaceState({}, '', 'exam.html?guid=' + encodeURIComponent(GUID) + '&km=' + encodeURIComponent(km)); }catch(e){}
+  }
   drawerWrap.innerHTML = '<section class="drawer">' +
     '<div class="drawer-head">' +
       (subj.grade ? '<span class="sp-grade' + gradeTone(subj.grade) + '">' + esc(subj.grade) + '</span>' : '') +
@@ -675,7 +815,14 @@ function selectSubject(km, silent){
   '</section>';
   var box = drawerWrap.querySelector('.drawer');
 
-  api('exam/subject?guid=' + encodeURIComponent(GUID) + '&km=' + encodeURIComponent(km)).then(function(res){
+  var pending;
+  if(SHARE_ID){
+    var cached = shareDetails[km];
+    pending = Promise.resolve(cached ? cached : {ok:false, msg:'该科目详情未包含在这份分享中。'});
+  }else{
+    pending = api('exam/subject?guid=' + encodeURIComponent(GUID) + '&km=' + encodeURIComponent(km));
+  }
+  pending.then(function(res){
     if(curKm !== km) return;
     if(!res || !res.ok){
       box.querySelector('.drawer-body').innerHTML = '<div class="drawer-wait" style="padding:18px 0 10px"><span class="sp-note" style="margin:0;border:none;padding:0">' +
@@ -740,6 +887,9 @@ function renderDrawer(box, base, res){
     h += '<div class="drawer-empty">' + EMPTY_ART + '<div>该科目暂无可展示的答题卡、原卷或汇总数据。</div></div>';
   }else{
     h += '<div class="sp-note">预估排名按等第比例区间估算，非官方名次；平台未提供个人名次接口。图片链接为限时签名地址，刷新页面即可更新。</div>';
+  }
+  if(SHARE_ID && shareInfo && shareInfo.hide && shareInfo.hide.cards){
+    h += '<div class="sp-note">分享者已隐藏答题卡、原卷与作文作答图片。</div>';
   }
   box.innerHTML = head + '<div class="drawer-body">' + h + '</div>';
   bindDistMore(box);
@@ -872,6 +1022,88 @@ $('gPassword').addEventListener('keydown', function(e){
 });
 $('gAccount').addEventListener('keydown', function(e){
   if(e.key === 'Enter'){ e.preventDefault(); $('gPassword').focus(); }
+});
+
+/* ---------- 分享报告：弹窗与生成 ---------- */
+function openShareModal(){
+  if(!detailData || !GUID) return;
+  $('shareMask').style.display = 'flex';
+  $('smResult').style.display = 'none';
+  $('smLink').value = '';
+  $('smTip').textContent = '';
+  var open = $('smOpen'); if(open) open.setAttribute('href', '#');
+  var b = $('smGo'); b.disabled = false; b.textContent = '生成分享链接';
+  try{
+    var last = JSON.parse(localStorage.getItem('sb_share_opt') || 'null');
+    if(last){
+      $('smHidePrivacy').checked = !!last.privacy;
+      $('smHideCards').checked = !!last.cards;
+      $('smHideRank').checked = !!last.rank;
+    }
+  }catch(e){}
+  setTimeout(function(){ $('smGo').focus(); }, 30);
+}
+
+function closeShareModal(){ $('shareMask').style.display = 'none'; }
+
+function createShare(){
+  var b = $('smGo');
+  if(b.disabled) return;
+  var opt = {privacy: $('smHidePrivacy').checked, cards: $('smHideCards').checked, rank: $('smHideRank').checked};
+  try{ localStorage.setItem('sb_share_opt', JSON.stringify(opt)); }catch(e){}
+  b.disabled = true; b.textContent = '正在生成…';
+  $('smResult').style.display = 'none';
+  api('share/create', {method:'POST', body:{guid: GUID, hide_privacy: opt.privacy, hide_cards: opt.cards, hide_rank: opt.rank}}).then(function(res){
+    b.disabled = false; b.textContent = '重新生成';
+    $('smResult').style.display = '';
+    if(!res || !res.ok){
+      $('smLink').value = '';
+      $('smTip').textContent = (res && res.msg) || '生成失败，请稍后重试';
+      $('smOpen').style.display = 'none';
+      return;
+    }
+    var url = location.origin + (res.path || ('/s/' + res.id));
+    $('smLink').value = url;
+    $('smOpen').style.display = '';
+    $('smOpen').setAttribute('href', url);
+    $('smTip').textContent = '已生成 · 有效期至 ' + (res.expires_at || '7 天后');
+    try{ $('smLink').focus(); $('smLink').select(); }catch(e){}
+  }, function(){
+    b.disabled = false; b.textContent = '重新生成';
+    $('smResult').style.display = '';
+    $('smLink').value = '';
+    $('smTip').textContent = '网络异常，请稍后重试';
+    $('smOpen').style.display = 'none';
+  });
+}
+
+function copyShareLink(){
+  var input = $('smLink');
+  if(!input || !input.value) return;
+  var btn = $('smCopy');
+  var done = function(){
+    btn.textContent = '已复制';
+    setTimeout(function(){ btn.textContent = '复制链接'; }, 1500);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(input.value).then(done, function(){
+      input.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+    });
+  }else{
+    input.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+  }
+}
+
+$('btnShare').onclick = openShareModal;
+$('smClose').onclick = closeShareModal;
+$('smCancel').onclick = closeShareModal;
+$('smGo').onclick = createShare;
+$('smCopy').onclick = copyShareLink;
+$('shareMask').addEventListener('click', function(e){ if(e.target === $('shareMask')) closeShareModal(); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && $('shareMask').style.display !== 'none') closeShareModal();
 });
 
 boot();
